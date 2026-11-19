@@ -48,7 +48,7 @@ func NewRouter(
 			apiHandler,
 			nil,
 			StrictHTTPServerOptions{
-				RequestErrorHandlerFunc:  errorHandler.HandleRequest,
+				RequestErrorHandlerFunc:  errorHandler.Handle,
 				ResponseErrorHandlerFunc: errorHandler.Handle,
 			},
 		), r)
