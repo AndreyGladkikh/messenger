@@ -1,10 +1,17 @@
 'use client'
 
+import { useQuery } from '@tanstack/react-query'
 import { BellOff, Pin, Plus, Search } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
+import { searchQuery } from '../api/search'
+import { useDebouncedSearchTerm } from '../model/use-debounced-search-term'
 import { Avatar } from './Avatar'
+import { SearchResults } from './SearchResults'
 import type { Conversation } from '@/shared/lib/messenger-data'
 import { cn } from '@/shared/lib'
+import { Alert, AlertDescription } from '@/shared/ui/alert'
+import { Button } from '@/shared/ui/button'
+import { Input } from '@/shared/ui/input'
 
 type Filter = 'all' | 'unread' | 'groups'
 
@@ -15,27 +22,29 @@ const filters: { id: Filter; label: string }[] = [
 ]
 
 type ChatListProps = {
+  accountId: string
   conversations: Conversation[]
   activeId: string
   onSelect: (id: string) => void
 }
 
-export function ChatList({ conversations, activeId, onSelect }: ChatListProps) {
+export function ChatList({ accountId, conversations, activeId, onSelect }: ChatListProps) {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<Filter>('all')
+  const { trimmedValue, debouncedValue } = useDebouncedSearchTerm(query)
+  const search = useQuery(searchQuery(accountId, debouncedValue))
+  const isSearching = Boolean(trimmedValue)
+  const isWaitingForResults = isSearching
+    && (trimmedValue !== debouncedValue || search.isLoading || search.isFetching)
+  const resultCount = (search.data?.contacts?.length ?? 0)
+    + (search.data?.global?.length ?? 0)
+    + (search.data?.messages?.length ?? 0)
 
-  const visible = useMemo(() => {
-    const normalized = query.trim().toLowerCase()
-    return conversations.filter((chat) => {
-      if (filter === 'unread' && chat.unread === 0) return false
-      if (filter === 'groups' && chat.kind !== 'group') return false
-      if (!normalized) return true
-      return (
-        chat.name.toLowerCase().includes(normalized) ||
-        chat.preview.toLowerCase().includes(normalized)
-      )
-    })
-  }, [conversations, filter, query])
+  const visible = conversations.filter((chat) => {
+    if (filter === 'unread' && chat.unread === 0) return false
+    if (filter === 'groups' && chat.kind !== 'group') return false
+    return true
+  })
 
   const totalUnread = conversations.reduce((sum, chat) => sum + chat.unread, 0)
 
@@ -64,39 +73,60 @@ export function ChatList({ conversations, activeId, onSelect }: ChatListProps) {
             strokeWidth={1.75}
             aria-hidden="true"
           />
-          <input
+          <Input
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Поиск по чатам"
-            aria-label="Поиск по чатам"
-            className="h-10 w-full rounded-xl border border-border bg-background pr-3 pl-9 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 focus-visible:outline-none"
+            placeholder="Поиск"
+            aria-label="Поиск"
+            className="h-10 rounded-xl bg-background pr-3 pl-9"
           />
         </div>
 
-        <div className="flex items-center gap-1.5" role="tablist" aria-label="Фильтр чатов">
-          {filters.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={filter === item.id}
-              onClick={() => setFilter(item.id)}
-              className={cn(
-                'rounded-lg px-2.5 py-1 text-xs font-medium transition-colors',
-                filter === item.id
-                  ? 'bg-foreground text-background'
-                  : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
-              )}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
+        {!isSearching ? (
+          <div className="flex items-center gap-1.5" role="tablist" aria-label="Фильтр чатов">
+            {filters.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={filter === item.id}
+                onClick={() => setFilter(item.id)}
+                className={cn(
+                  'rounded-lg px-2.5 py-1 text-xs font-medium transition-colors',
+                  filter === item.id
+                    ? 'bg-foreground text-background'
+                    : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
+                )}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </header>
 
       <div className="scrollbar-slim flex-1 overflow-y-auto px-2 pb-4">
-        {visible.length === 0 ? (
+        {isWaitingForResults ? (
+          <p role="status" className="px-2 py-8 text-center text-sm text-muted-foreground">
+            Ищем…
+          </p>
+        ) : isSearching && search.isError ? (
+          <Alert variant="destructive" className="mx-2 flex flex-col gap-3">
+            <AlertDescription>Не удалось выполнить поиск.</AlertDescription>
+            <Button variant="outline" size="sm" onClick={() => void search.refetch()}>
+              Повторить
+            </Button>
+          </Alert>
+        ) : isSearching && search.data ? (
+          resultCount === 0 ? (
+            <p role="status" className="px-2 py-8 text-center text-sm text-muted-foreground">
+              Ничего не найдено
+            </p>
+          ) : (
+            <SearchResults results={search.data} />
+          )
+        ) : visible.length === 0 ? (
           <p className="px-2 py-8 text-center text-sm text-muted-foreground">
             Ничего не найдено
           </p>
