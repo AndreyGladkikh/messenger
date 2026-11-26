@@ -30,9 +30,9 @@ func NewHandle(
 
 func (r *Handle) Save(ctx context.Context, h *handle.Handle) error {
 	err := r.Queries(ctx).UpsertDirectoryHandle(ctx, sqlc.UpsertDirectoryHandleParams{
-		TargetID: h.Target.ID,
+		TargetID:   h.Target.ID,
 		TargetType: h.Target.Type.String(),
-		Handle: h.Value,
+		Handle:     h.Value,
 	})
 	if err != nil {
 		if pgErr, ok := errors.AsType[*pgconn.PgError](err); ok && pgErr.Code == postgres.UniqueViolationErrCode && pgErr.ConstraintName == "directory_handles_handle_idx" {
@@ -51,7 +51,7 @@ func (r *Handle) Save(ctx context.Context, h *handle.Handle) error {
 
 func (r *Handle) DeleteByTarget(ctx context.Context, trgt model.TargetRef) error {
 	err := r.Queries(ctx).DeleteDirectoryHandle(ctx, sqlc.DeleteDirectoryHandleParams{
-		TargetID: trgt.ID,
+		TargetID:   trgt.ID,
 		TargetType: trgt.Type.String(),
 	})
 	if err != nil {

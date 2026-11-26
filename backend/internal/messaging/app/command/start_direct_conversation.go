@@ -68,7 +68,7 @@ func (h *StartDirectConversationHandler) Handle(ctx context.Context, cmd StartDi
 			RecipientID:    cmd.Recipient,
 			MessageID:      m.ID(),
 			MessageBody:    m.Body,
-			MessageSentAt: m.CreatedAt,
+			MessageSentAt:  m.CreatedAt,
 		})
 	}
 

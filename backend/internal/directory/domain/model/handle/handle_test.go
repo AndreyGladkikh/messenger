@@ -14,7 +14,7 @@ func TestNew(t *testing.T) {
 	t.Parallel()
 
 	target := model.TargetRef{
-		ID: uuid.New(),
+		ID:   uuid.New(),
 		Type: model.TargetTypeUser,
 	}
 	value := "MixedCaseHandle"
@@ -30,7 +30,7 @@ func TestNew(t *testing.T) {
 	require.Len(t, events, 1)
 	require.Equal(t, Created{
 		Target: target,
-		Value:      value,
+		Value:  value,
 	}, events[0])
 	require.Equal(t, CreatedEventName, events[0].Name())
 	require.Empty(t, handle.PullEvents())
@@ -40,7 +40,7 @@ func TestRehydrate(t *testing.T) {
 	t.Parallel()
 
 	target := model.TargetRef{
-		ID: uuid.New(),
+		ID:   uuid.New(),
 		Type: model.TargetTypeBot,
 	}
 	value := "BotHandle"

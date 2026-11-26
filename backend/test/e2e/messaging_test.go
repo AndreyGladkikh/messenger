@@ -46,7 +46,7 @@ func TestSendMessage_Success(t *testing.T) {
 		SenderDisplayName: alice.profile.displayName,
 		AvatarUrl:         alice.profile.avatarURL,
 		Message: &websocket.MessagePayload{
-			Body: msgBody,
+			Body:   msgBody,
 			SentAt: drctCnvBody.MessageSentAt,
 		},
 	}, decodeWSMsg[websocket.DirectConversationStartedPayload](t, msgRaw))

@@ -88,12 +88,12 @@ func setup() (func(), error) {
 	migratorCleanup()
 
 	var pgAdminCleanup func()
-	pgAdmin, pgAdminCleanup, err = postgres.NewPool(config.Config{Database: config.Database{Dsn: pgContainer.AdminConnectionString}})
+	pgAdmin, pgAdminCleanup, err = postgres.NewPool(config.Config{Database: config.Database{DSN: pgContainer.AdminConnectionString}})
 	if err != nil {
 		return nil, err
 	}
 
-	problemTypesRegistry = appHttp.NewProblemTypesRegistry(config.Config{ProblemsRegistryUrl: problemsRegistryUrl})
+	problemTypesRegistry = appHttp.NewProblemTypesRegistry(config.Config{ProblemsRegistryURL: problemsRegistryUrl})
 
 	return func() {
 		pgAdminCleanup()
@@ -125,20 +125,20 @@ func initApi(t *testing.T) (*httptest.Server, *apiHTTPClient) {
 
 	cfg := config.Config{
 		Env:                 config.EnvLocal,
-		ProblemsRegistryUrl: problemsRegistryUrl,
+		ProblemsRegistryURL: problemsRegistryUrl,
 		Auth: config.Auth{
-			Jwt: struct {
+			JWT: struct {
 				PrivateKeyPath string
 				PublicKeyPath  string
 			}{
-				PrivateKeyPath: "../../keys/private.pem",
-				PublicKeyPath:  "../../keys/public.pem",
+				PrivateKeyPath: "../../keys/jwt/private.pem",
+				PublicKeyPath:  "../../keys/jwt/public.pem",
 			},
 		},
-		Database:      config.Database{Dsn: pgConnString},
-		Cache:         config.Cache{Dsn: redisContainer.ConnectionString},
-		Mq:            config.Mq{Dsn: rmqContainer.ConnectionString},
-		ObjectStorage: config.ObjectStorage{Dsn: seaweedFSContainer.ConnectionString},
+		Database:      config.Database{DSN: pgConnString},
+		Redis:         config.Redis{DSN: redisContainer.ConnectionString},
+		MQ:            config.MQ{DSN: rmqContainer.ConnectionString},
+		ObjectStorage: config.ObjectStorage{DSN: seaweedFSContainer.ConnectionString},
 		CDNHost:       testCDNHost,
 	}
 	t.Setenv("AWS_REGION", "us-east-1")

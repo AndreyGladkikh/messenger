@@ -54,7 +54,7 @@ const (
 	wsMessageTypeAddSubscription        WSMessageType = "addSubscription"
 
 	wsMessageTypeDirectConversationStarted WSMessageType = "directConversationStarted"
-	wsMessageTypeMessageSent WSMessageType = "messageSent"
+	wsMessageTypeMessageSent               WSMessageType = "messageSent"
 )
 
 type wsMessageOption func(*WSMessage) error

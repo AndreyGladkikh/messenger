@@ -19,7 +19,7 @@ func NewLogging(
 	}
 }
 
-func (c *Logging) Wrap[C command.Command, R any](next command.Handler[C, R]) command.Handler[C ,R] {
+func (c *Logging) Wrap[C command.Command, R any](next command.Handler[C, R]) command.Handler[C, R] {
 	return command.HandlerFunc[C, R](func(ctx context.Context, command C) (R, error) {
 		response, err := next.Handle(ctx, command)
 		if err != nil {

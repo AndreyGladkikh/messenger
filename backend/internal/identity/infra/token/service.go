@@ -33,7 +33,7 @@ type Service struct {
 func NewService(
 	cfg config.Config,
 ) (*Service, error) {
-	signBytes, err := os.ReadFile(cfg.Auth.Jwt.PrivateKeyPath)
+	signBytes, err := os.ReadFile(cfg.Auth.JWT.PrivateKeyPath)
 	if err != nil {
 		return nil, err
 	}
@@ -43,7 +43,7 @@ func NewService(
 		return nil, err
 	}
 
-	verifyBytes, err := os.ReadFile(cfg.Auth.Jwt.PublicKeyPath)
+	verifyBytes, err := os.ReadFile(cfg.Auth.JWT.PublicKeyPath)
 	if err != nil {
 		return nil, err
 	}

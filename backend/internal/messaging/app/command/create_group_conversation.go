@@ -12,7 +12,7 @@ const CreateGroupConversationCommandName = "CreateGroupConversation"
 var _ command.Command = CreateGroupConversation{}
 
 type CreateGroupConversation struct {
-	Title     string
+	Title    string
 	AvatarID *uuid.UUID
 }
 

@@ -10,7 +10,7 @@ import (
 )
 
 func NewPool(cfg config.Config) (*pgxpool.Pool, func(), error) {
-	pgxPoolConfig, err := pgxpool.ParseConfig(cfg.Database.Dsn)
+	pgxPoolConfig, err := pgxpool.ParseConfig(cfg.Database.DSN)
 	if err != nil {
 		return nil, func() {}, fmt.Errorf("failed to parse pgx pool config: %w", err)
 	}

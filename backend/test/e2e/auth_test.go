@@ -164,7 +164,7 @@ func TestRefreshUserTokens_Success(t *testing.T) {
 
 func TestLogoutUser_Success(t *testing.T) {
 	server, _ := initApi(t)
-	
+
 	user := newUser(t, server, "alice")
 
 	resp, _ := user.httpClient.logoutUser(t)

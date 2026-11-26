@@ -19,7 +19,7 @@ func NewConnection(cfg config.Config) (*amqp.Connection, func(), error) {
 	config := amqp.Config{
 		Heartbeat: time.Hour,
 	}
-	conn, err := amqp.DialConfig(cfg.Mq.Dsn, config)
+	conn, err := amqp.DialConfig(cfg.MQ.DSN, config)
 	if err != nil {
 		return nil, nil, fmt.Errorf("failed to connect to RabbitMQ: %w", err)
 	}

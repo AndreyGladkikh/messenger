@@ -13,18 +13,18 @@ import (
 )
 
 type Registry struct {
-	GetHomePage appQry.Handler[webBffQry.GetHomePage, webBffQry.HomePage]
-	Search appQry.Handler[webBffQry.Search, webBffQry.SearchResponse]
+	GetHomePage    appQry.Handler[webBffQry.GetHomePage, webBffQry.HomePage]
+	Search         appQry.Handler[webBffQry.Search, webBffQry.SearchResponse]
 	GetUserProfile appQry.Handler[webBffQry.GetUserProfile, webBffView.UserProfile]
 
 	ListUserConversations appQry.Handler[conversationsQry.ListUserConversations, []conversationsQry.ConversationSummary]
 
-	GetUserProfiles    appQry.Handler[directoryQry.GetUserProfiles, []directoryView.UserProfile]
+	GetUserProfiles      appQry.Handler[directoryQry.GetUserProfiles, []directoryView.UserProfile]
 	SearchDirectoryEntry appQry.Handler[directoryQry.Search, []directoryQry.SearchResultItem]
 
 	GetAccount appQry.Handler[identityQry.GetAccount, identityQry.AccountView]
 
-	GetDownloadMediaURL appQry.Handler[mediaQry.GetDownloadURL, string]
+	GetDownloadMediaURL       appQry.Handler[mediaQry.GetDownloadURL, string]
 	GetMediaPublicURLsHandler appQry.Handler[mediaQry.GetPublicURLs, map[uuid.UUID]string]
-	MediaExists appQry.Handler[mediaQry.MediaExists, bool]
+	MediaExists               appQry.Handler[mediaQry.MediaExists, bool]
 }

@@ -28,10 +28,10 @@ func NewUploadRepository(
 
 func (r *UploadRepository) Save(ctx context.Context, u *upload.Upload) error {
 	err := r.Queries(ctx).UpsertMediaUpload(ctx, sqlc.UpsertMediaUploadParams{
-		ID: u.ID(),
-		Status: sqlc.UploadStatus(u.Status),
+		ID:          u.ID(),
+		Status:      sqlc.UploadStatus(u.Status),
 		InitiatorID: u.InitiatorID,
-		AssetID: u.MediaID,
+		AssetID:     u.MediaID,
 	})
 	if err != nil {
 		return fmt.Errorf("upsert media upload: %w", err)

@@ -24,7 +24,7 @@ func NewTransaction(
 	}
 }
 
-func (c *Transaction) Wrap[C command.Command, R any](next command.Handler[C, R]) command.Handler[C ,R] {
+func (c *Transaction) Wrap[C command.Command, R any](next command.Handler[C, R]) command.Handler[C, R] {
 	return command.HandlerFunc[C, R](func(ctx context.Context, command C) (response R, err error) {
 		ctx = uow.NewContext(ctx, uow.New())
 

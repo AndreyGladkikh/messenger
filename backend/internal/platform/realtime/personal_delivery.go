@@ -18,7 +18,7 @@ var _ rabbitmq.Handler = (*PersonalDeliveryHandler)(nil)
 
 type PersonalDeliveryHandler struct {
 	personalEventsPubSub *pubsub.PersonalEventsPubSub
-	getUserProfiles             appQuery.Handler[directoryQry.GetUserProfiles, []directoryView.UserProfile]
+	getUserProfiles      appQuery.Handler[directoryQry.GetUserProfiles, []directoryView.UserProfile]
 	getPublicURLs        appQuery.Handler[mediaQry.GetPublicURLs, map[uuid.UUID]string]
 }
 
@@ -29,7 +29,7 @@ func NewPersonalDeliveryHandler(
 ) *PersonalDeliveryHandler {
 	return &PersonalDeliveryHandler{
 		personalEventsPubSub: personalEventsPubSub,
-		getUserProfiles:             getUserProfiles,
+		getUserProfiles:      getUserProfiles,
 		getPublicURLs:        getPublicURLs,
 	}
 }

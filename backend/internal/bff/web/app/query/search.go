@@ -27,16 +27,16 @@ type SearchResponse struct {
 }
 
 type GlobalSearchResultPeerItem struct {
-	ID        uuid.UUID
-	Type      string
+	ID       uuid.UUID
+	Type     string
 	AvatarID *uuid.UUID
-	Title     string
-	Handle    string
+	Title    string
+	Handle   string
 }
 
 type SearchHandler struct {
 	directoryReader port.DirectoryReader
-	mediaReader port.MediaReader
+	mediaReader     port.MediaReader
 }
 
 func NewSearchHandler(
@@ -45,7 +45,7 @@ func NewSearchHandler(
 ) *SearchHandler {
 	return &SearchHandler{
 		directoryReader: directoryReader,
-		mediaReader: mediaReader,
+		mediaReader:     mediaReader,
 	}
 }
 
@@ -70,12 +70,12 @@ func (h *SearchHandler) Handle(ctx context.Context, qry Search) (SearchResponse,
 		if url, ok := avatarURLsByID[*r.AvatarID]; ok {
 			avatarURL = &url
 		}
-		
+
 		peerItems = append(peerItems, view.PeerItem{
-			ID: r.ID,
-			Type: r.Type,
-			Title: r.DisplayName,
-			Handle: r.Handle,
+			ID:        r.ID,
+			Type:      r.Type,
+			Title:     r.DisplayName,
+			Handle:    r.Handle,
 			AvatarURL: avatarURL,
 		})
 	}

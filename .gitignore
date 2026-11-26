@@ -8,3 +8,4 @@
 !/backend/configs/config.yaml
 
 /backend/keys
+/backend/secrets

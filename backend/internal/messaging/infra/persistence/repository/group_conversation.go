@@ -27,7 +27,7 @@ func (c *GroupConversationRepository) Save(ctx context.Context, cnv *group_conve
 	err := c.Queries(ctx).UpsertGroupConversation(ctx, sqlc.UpsertGroupConversationParams{
 		ConversationID: cnv.ID(),
 		Title:          cnv.Title,
-		AvatarID:      cnv.AvatarID,
+		AvatarID:       cnv.AvatarID,
 	})
 	if err != nil {
 		return err

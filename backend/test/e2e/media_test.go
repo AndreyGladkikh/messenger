@@ -33,7 +33,7 @@ func TestMediaUploadDownload_Success(t *testing.T) {
 		content           []byte
 		uploadContentType string
 		contentType       string
-		purpose       string
+		purpose           string
 	}{
 		{"photo.png", pngBytes.Bytes(), "application/octet-stream", "image/png", "avatar"},
 		{"Фото с отпуска 🏖.JPG", jpegBytes.Bytes(), "", "image/jpeg", "attachment"},

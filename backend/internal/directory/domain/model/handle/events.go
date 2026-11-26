@@ -11,7 +11,7 @@ var _ domain.Event = Created{}
 
 type Created struct {
 	Target model.TargetRef
-	Value      string
+	Value  string
 }
 
 func (c Created) Name() string {

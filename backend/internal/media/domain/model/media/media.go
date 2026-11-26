@@ -26,8 +26,8 @@ func New(
 	name string,
 ) *Media {
 	return &Media{
-		id:   uuid.New(),
-		Name: name,
+		id:     uuid.New(),
+		Name:   name,
 		Status: StatusPending,
 	}
 }
@@ -38,8 +38,8 @@ func Rehydrate(
 	status Status,
 ) *Media {
 	return &Media{
-		id:   id,
-		Name: name,
+		id:     id,
+		Name:   name,
 		Status: status,
 	}
 }

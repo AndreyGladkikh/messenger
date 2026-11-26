@@ -58,7 +58,7 @@ func (s *MediaLocationStore) GetMany(ctx context.Context, mediaIDs []uuid.UUID) 
 	for _, r := range rows {
 		locs[r.ID] = port.MediaLocationRef{
 			Bucket: r.Bucket,
-			Key: r.Key,
+			Key:    r.Key,
 		}
 	}
 

@@ -26,7 +26,7 @@ type ProblemTypesRegistry struct {
 
 func NewProblemTypesRegistry(cfg config.Config) ProblemTypesRegistry {
 	problemType := func(typ string) string {
-		return fmt.Sprintf("%s/%s", cfg.ProblemsRegistryUrl, typ)
+		return fmt.Sprintf("%s/%s", cfg.ProblemsRegistryURL, typ)
 	}
 
 	return ProblemTypesRegistry{

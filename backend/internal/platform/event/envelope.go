@@ -7,6 +7,6 @@ import (
 
 type Envelope struct {
 	event.Envelope[event.Event]
-	Type  string          `json:"type"`
+	Type  string         `json:"type"`
 	Event jsontext.Value `json:"event"`
 }

@@ -43,9 +43,9 @@ func uploadMedia(t *testing.T, u *user, fileName string, file []byte, purpose st
 		url := testCDNHost + "/public/" + upload.Id.String() + "/original"
 		publicURL = &url
 	}
-	
+
 	return uploadedMedia{
-		id: asset.MediaId,
+		id:        asset.MediaId,
 		publicURL: publicURL,
 	}
 }

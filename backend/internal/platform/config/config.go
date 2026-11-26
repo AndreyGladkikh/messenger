@@ -1,15 +1,12 @@
 package config
 
 import (
-	"flag"
+	// "flag"
 	"log"
 	"os"
 	"strings"
 
-	"github.com/joho/godotenv"
-	"github.com/knadh/koanf/parsers/yaml"
 	"github.com/knadh/koanf/providers/env/v2"
-	"github.com/knadh/koanf/providers/file"
 	"github.com/knadh/koanf/v2"
 )
 
@@ -27,28 +24,25 @@ const (
 type Config struct {
 	Env                 Env
 	Auth                Auth
-	FrontendUrl         string
-	ProblemsRegistryUrl string
+	ProblemsRegistryURL string
 	Database            Database
 	Migrations          Migrations
-	Cache               Cache
-	HttpServer          HttpServer
-	Mq                  Mq
+	Redis               Redis
+	HTTPPort            uint16
+	MQ                  MQ
 	ObjectStorage       ObjectStorage
-	CDNHost string
+	CDNHost             string
 }
 
 type Auth struct {
-	Jwt Jwt
-}
-
-type Jwt struct {
-	PrivateKeyPath string
-	PublicKeyPath  string
+	JWT struct {
+		PrivateKeyPath string
+		PublicKeyPath  string
+	}
 }
 
 type Database struct {
-	Dsn string
+	DSN string
 }
 
 type Migrations struct {
@@ -56,20 +50,16 @@ type Migrations struct {
 	Path  string
 }
 
-type Cache struct {
-	Dsn string
+type Redis struct {
+	DSN string
 }
 
-type Mq struct {
-	Dsn string
+type MQ struct {
+	DSN string
 }
 
 type ObjectStorage struct {
-	Dsn string
-}
-
-type HttpServer struct {
-	Addr string
+	DSN string
 }
 
 func Load() Config {
@@ -80,19 +70,7 @@ func Load() Config {
 		appenv = EnvLocal
 	}
 
-	envFilePath := flag.String("env", ".env", "path to env file")
-	configFilePath := flag.String("config", "configs/config.yaml", "path to config file")
-	flag.Parse()
-
-	if err := godotenv.Load(*envFilePath); err != nil {
-		log.Println(".env file not loaded, use system env vars")
-	}
-
 	k := koanf.New(".")
-
-	if err := k.Load(file.Provider(*configFilePath), yaml.Parser()); err != nil {
-		log.Fatal(err.Error())
-	}
 
 	err := k.Load(env.Provider(".", env.Opt{
 		Prefix: "APP_",
@@ -118,6 +96,12 @@ func Load() Config {
 	if err := k.Unmarshal("", &cfg); err != nil {
 		log.Fatal(err.Error())
 	}
+
+	for _, e := range os.Environ() {
+		pair := strings.SplitN(e, "=", 2)
+		log.Printf("%s=%s", pair[0], pair[1])
+	}
+	log.Printf("%#v", cfg)
 
 	return cfg
 }

@@ -23,7 +23,7 @@ func (g GetPublicURLs) Name() string {
 }
 
 type GetPublicURLsHandler struct {
-	cfg config.Config
+	cfg                config.Config
 	mediaLocationStore port.MediaLocationStore
 }
 
@@ -32,7 +32,7 @@ func NewGetPublicURLsHandler(
 	mediaLocationStore port.MediaLocationStore,
 ) *GetPublicURLsHandler {
 	return &GetPublicURLsHandler{
-		cfg: cfg,
+		cfg:                cfg,
 		mediaLocationStore: mediaLocationStore,
 	}
 }

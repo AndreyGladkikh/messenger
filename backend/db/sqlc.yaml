@@ -2,14 +2,14 @@ version: "2"
 sql:
   - engine: "postgresql"
     queries:
-      - "./db/queries/*.sql"
-      - "./db/queries/**/*.sql"
-      - "./db/queries/**/**/*.sql"
-    schema: "./db/migrations"
+      - "./queries/*.sql"
+      - "./queries/**/*.sql"
+      - "./queries/**/**/*.sql"
+    schema: "./migrations"
     gen:
       go:
         package: "sqlc"
-        out: "./internal/platform/sqlc"
+        out: "../internal/platform/sqlc"
         sql_package: "pgx/v5"
         overrides:
           - db_type: "uuid"

@@ -12,25 +12,22 @@ import (
 )
 
 var (
-	BucketMedia = "media"
-	BucketPublic = "public"
+	BucketMedia   = "media"
+	BucketPublic  = "public"
 	BucketPrivate = "private"
-
-	// PrefixMedia = "media"
-	// PrefixAvatars = "avatars"
 )
 
 func New(cfg config.Config) (*s3.Client, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), 3 * time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 
-    awsCfg, err := awsCfg.LoadDefaultConfig(ctx)
-    if err != nil {
+	awsCfg, err := awsCfg.LoadDefaultConfig(ctx)
+	if err != nil {
 		return nil, fmt.Errorf("load aws config: %w", err)
-    }
+	}
 
-    client := s3.NewFromConfig(awsCfg, func(o *s3.Options) {
-		o.BaseEndpoint = aws.String(cfg.ObjectStorage.Dsn)
+	client := s3.NewFromConfig(awsCfg, func(o *s3.Options) {
+		o.BaseEndpoint = aws.String(cfg.ObjectStorage.DSN)
 		o.UsePathStyle = true
 	})
 

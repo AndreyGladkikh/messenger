@@ -33,7 +33,7 @@ type InitedUpload struct {
 }
 
 type InitUploadHandler struct {
-	mediaStorage      port.MediaStorage
+	mediaStorage       port.MediaStorage
 	mediaRepo          media.Repository
 	uploadRepo         upload.Repository
 	mediaLocationStore port.MediaLocationStore
@@ -46,7 +46,7 @@ func NewInitUploadHandler(
 	mediaLocationStore port.MediaLocationStore,
 ) *InitUploadHandler {
 	return &InitUploadHandler{
-		mediaStorage:      mediaStorage,
+		mediaStorage:       mediaStorage,
 		mediaRepo:          mediaRepo,
 		uploadRepo:         uploadRepo,
 		mediaLocationStore: mediaLocationStore,

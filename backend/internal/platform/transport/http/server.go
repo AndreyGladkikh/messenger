@@ -3,6 +3,7 @@ package http
 import (
 	"context"
 	"errors"
+	"fmt"
 	"messenger/messenger/internal/platform/config"
 	"messenger/messenger/internal/platform/logger"
 	"net/http"
@@ -22,7 +23,7 @@ func NewServer(
 	return &Server{
 		logger: logger,
 		httpServer: &http.Server{
-			Addr:    cfg.HttpServer.Addr,
+			Addr:    fmt.Sprintf(":%d", cfg.HTTPPort),
 			Handler: router,
 		},
 	}, nil

@@ -16,7 +16,7 @@ type DirectConversationStarted struct {
 	RecipientID    uuid.UUID `json:"recipientId"`
 	MessageID      uuid.UUID `json:"messageId"`
 	MessageBody    string    `json:"messageBody"`
-	MessageSentAt    time.Time    `json:"messageSentAt"`
+	MessageSentAt  time.Time `json:"messageSentAt"`
 }
 
 func (d DirectConversationStarted) Name() string {

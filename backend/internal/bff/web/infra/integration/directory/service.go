@@ -13,7 +13,7 @@ import (
 var _ port.DirectoryReader = (*Service)(nil)
 
 type Service struct {
-	getUserProfiles appQuery.Handler[directoryQry.GetUserProfiles, []directoryView.UserProfile]
+	getUserProfiles      appQuery.Handler[directoryQry.GetUserProfiles, []directoryView.UserProfile]
 	searchDirectoryEntry appQuery.Handler[directoryQry.Search, []directoryQry.SearchResultItem]
 }
 
@@ -22,7 +22,7 @@ func NewService(
 	searchDirectoryEntry appQuery.Handler[directoryQry.Search, []directoryQry.SearchResultItem],
 ) *Service {
 	return &Service{
-		getUserProfiles: getUserProfiles,
+		getUserProfiles:      getUserProfiles,
 		searchDirectoryEntry: searchDirectoryEntry,
 	}
 }
@@ -36,12 +36,12 @@ func (s *Service) GetUserProfiles(ctx context.Context, ids []uuid.UUID) ([]port.
 	profView := make([]port.UserProfileView, 0, len(ups))
 	for _, up := range ups {
 		profView = append(profView, port.UserProfileView{
-			Handle: up.Handle,
-			Bio: up.Bio,
-			Birthday: up.Birthday,
+			Handle:      up.Handle,
+			Bio:         up.Bio,
+			Birthday:    up.Birthday,
 			DisplayName: up.DisplayName,
 			AvatarID:    up.AvatarID,
-			UserID: up.UserID,
+			UserID:      up.UserID,
 		})
 	}
 
@@ -57,11 +57,11 @@ func (s *Service) Search(ctx context.Context, str string) ([]port.SearchResultIt
 	items := make([]port.SearchResultItem, 0, len(searchResults))
 	for _, r := range searchResults {
 		items = append(items, port.SearchResultItem{
-			ID: r.ID,
-			Type: r.Type,
-			Handle: r.Handle,
+			ID:          r.ID,
+			Type:        r.Type,
+			Handle:      r.Handle,
 			DisplayName: r.DisplayName,
-			AvatarID: r.AvatarID,
+			AvatarID:    r.AvatarID,
 		})
 	}
 

@@ -24,7 +24,7 @@ func (c ComlpeteUpload) Name() string {
 }
 
 type ComlpeteUploadHandler struct {
-	mediaStorage      port.MediaStorage
+	mediaStorage       port.MediaStorage
 	mediaLocationStore port.MediaLocationStore
 	mediaRepo          media.Repository
 	uploadRepo         upload.Repository
@@ -37,7 +37,7 @@ func NewComlpeteUploadHandler(
 	uploadRepo upload.Repository,
 ) *ComlpeteUploadHandler {
 	return &ComlpeteUploadHandler{
-		mediaStorage:      mediaStorage,
+		mediaStorage:       mediaStorage,
 		mediaLocationStore: mediaLocationStore,
 		mediaRepo:          mediaRepo,
 		uploadRepo:         uploadRepo,

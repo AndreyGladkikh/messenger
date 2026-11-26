@@ -36,7 +36,7 @@ func New(
 		MessageID:      msg.id,
 		ConversationID: msg.ConversationID,
 		Body:           msg.Body,
-		SentAt: msg.CreatedAt,
+		SentAt:         msg.CreatedAt,
 	})
 	return msg
 }

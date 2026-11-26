@@ -143,7 +143,7 @@ func CreateSeaweedFSContainer(ctx context.Context) (*SeaweedFSContainer, error) 
 	}
 
 	return &SeaweedFSContainer{
-		Container: storage,
+		Container:        storage,
 		ConnectionString: endpoint,
 	}, nil
 }

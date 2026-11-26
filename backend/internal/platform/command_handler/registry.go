@@ -21,6 +21,6 @@ type Registry struct {
 
 	SetUserProfile appCmd.Handler[directoryCmd.SetUserProfile, any]
 
-	InitMediaUpload appCmd.Handler[mediaCmd.InitUpload, mediaCmd.InitedUpload]
+	InitMediaUpload     appCmd.Handler[mediaCmd.InitUpload, mediaCmd.InitedUpload]
 	CompleteMediaUpload appCmd.Handler[mediaCmd.ComlpeteUpload, uuid.UUID]
 }

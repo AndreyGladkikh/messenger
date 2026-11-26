@@ -34,7 +34,7 @@ func (r SetUserProfile) Name() string {
 }
 
 type SetUserProfileHandler struct {
-	identityReader port.IdentityReader
+	identityReader        port.IdentityReader
 	mediaReader           port.MediaReader
 	userProfileRepository user_profile.Repository
 	handleRepository      handle.Repository
@@ -42,15 +42,15 @@ type SetUserProfileHandler struct {
 
 func NewSetUserProfileHandler(
 	identityReader port.IdentityReader,
-	mediaReader           port.MediaReader,
+	mediaReader port.MediaReader,
 	userProfileRepository user_profile.Repository,
-	handleRepository      handle.Repository,
+	handleRepository handle.Repository,
 ) *SetUserProfileHandler {
 	return &SetUserProfileHandler{
-		mediaReader: mediaReader,
-		identityReader: identityReader,
+		mediaReader:           mediaReader,
+		identityReader:        identityReader,
 		userProfileRepository: userProfileRepository,
-		handleRepository: handleRepository,
+		handleRepository:      handleRepository,
 	}
 }
 

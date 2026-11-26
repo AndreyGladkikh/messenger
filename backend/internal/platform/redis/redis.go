@@ -10,7 +10,7 @@ import (
 )
 
 func NewRedis(cfg config.Config) (*redis.Client, func(), error) {
-	opt, err := redis.ParseURL(cfg.Cache.Dsn)
+	opt, err := redis.ParseURL(cfg.Redis.DSN)
 	if err != nil {
 		return nil, nil, fmt.Errorf("redis: failed to parse url: %w", err)
 	}

@@ -14,7 +14,7 @@ type Entry struct {
 }
 
 type UserProfile struct {
-	UserID uuid.UUID
+	UserID      uuid.UUID
 	Handle      *string
 	DisplayName string
 	AvatarID    *uuid.UUID

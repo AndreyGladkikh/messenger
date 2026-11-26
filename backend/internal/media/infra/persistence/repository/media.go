@@ -28,9 +28,9 @@ func NewMediaRepository(
 
 func (r *MediaRepository) Save(ctx context.Context, m *media.Media) error {
 	err := r.Queries(ctx).UpsertMediaAsset(ctx, sqlc.UpsertMediaAssetParams{
-		ID: m.ID(),
+		ID:     m.ID(),
 		Status: sqlc.AssetStatus(m.Status),
-		Name: m.Name,
+		Name:   m.Name,
 	})
 	if err != nil {
 		return fmt.Errorf("upsert media asset: %w", err)

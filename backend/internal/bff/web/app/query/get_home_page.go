@@ -30,7 +30,7 @@ type HomePage struct {
 type GetHomePageHandler struct {
 	messagingReader port.MessagingReader
 	directoryReader port.DirectoryReader
-	mediaReader port.MediaReader
+	mediaReader     port.MediaReader
 }
 
 func NewGetHomePageHandler(
@@ -41,7 +41,7 @@ func NewGetHomePageHandler(
 	return &GetHomePageHandler{
 		messagingReader: messagingReader,
 		directoryReader: directoryReader,
-		mediaReader: mediaReader,
+		mediaReader:     mediaReader,
 	}
 }
 
