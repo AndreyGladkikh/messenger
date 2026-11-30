@@ -1,7 +1,6 @@
 package config
 
 import (
-	// "flag"
 	"log"
 	"os"
 	"strings"
@@ -24,6 +23,7 @@ const (
 type Config struct {
 	Env                 Env
 	Auth                Auth
+	FrontendURL string
 	ProblemsRegistryURL string
 	Database            Database
 	Migrations          Migrations
@@ -60,6 +60,7 @@ type MQ struct {
 
 type ObjectStorage struct {
 	DSN string
+	PublicURL string
 }
 
 func Load() Config {
@@ -96,12 +97,6 @@ func Load() Config {
 	if err := k.Unmarshal("", &cfg); err != nil {
 		log.Fatal(err.Error())
 	}
-
-	for _, e := range os.Environ() {
-		pair := strings.SplitN(e, "=", 2)
-		log.Printf("%s=%s", pair[0], pair[1])
-	}
-	log.Printf("%#v", cfg)
 
 	return cfg
 }

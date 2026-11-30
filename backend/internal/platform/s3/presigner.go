@@ -3,10 +3,12 @@ package s3
 import (
 	"context"
 	"fmt"
+	"messenger/messenger/internal/platform/config"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	v4 "github.com/aws/aws-sdk-go-v2/aws/signer/v4"
+	awsCfg "github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 )
 
@@ -19,8 +21,21 @@ type GetObjectOptions struct {
 	ContentType        string
 }
 
-func NewPresigner(s3Client *s3.Client) *Presigner {
-	return &Presigner{s3.NewPresignClient(s3Client)}
+func NewPresigner(cfg config.Config) (*Presigner, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+
+	awsCfg, err := awsCfg.LoadDefaultConfig(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("load aws config: %w", err)
+	}
+
+	client := s3.NewFromConfig(awsCfg, func(o *s3.Options) {
+		o.BaseEndpoint = aws.String(cfg.ObjectStorage.PublicURL)
+		o.UsePathStyle = true
+	})
+
+	return &Presigner{s3.NewPresignClient(client)}, nil
 }
 
 func (presigner *Presigner) GetObject(ctx context.Context, bucketName string, objectKey string, lifetimeSecs int64, options GetObjectOptions) (*v4.PresignedHTTPRequest, error) {

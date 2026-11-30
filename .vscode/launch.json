@@ -5,7 +5,7 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Launch Consumer",
+            "name": "Launch Consumer Local",
             "type": "go",
             "request": "launch",
             "mode": "auto",
@@ -20,7 +20,7 @@
             }
         },
         {
-            "name": "Launch Outbox Relay",
+            "name": "Launch Outbox Relay Local",
             "type": "go",
             "request": "launch",
             "mode": "auto",
@@ -34,7 +34,7 @@
             }
         },
         {
-            "name": "Launch API",
+            "name": "Launch API Local",
             "type": "go",
             "request": "launch",
             "mode": "auto",
@@ -46,6 +46,52 @@
             "env": {
                 "APP_ENV": "local"
             }
+        },
+        {
+            "name": "Attach to Consumer (Docker)",
+            "type": "go",
+            "debugAdapter": "dlv-dap",
+            "request": "attach",
+            "mode": "remote",
+            "port": 4042,
+            "host": "127.0.0.1",
+            "substitutePath": [
+                { "from": "${workspaceFolder}/backend", "to": "/app" }
+            ]
+        },
+        {
+            "name": "Attach to Outbox Relay (Docker)",
+            "type": "go",
+            "debugAdapter": "dlv-dap",
+            "request": "attach",
+            "mode": "remote",
+            "port": 4041,
+            "host": "127.0.0.1",
+            "substitutePath": [
+                { "from": "${workspaceFolder}/backend", "to": "/app" }
+            ]
+        },
+        {
+            "name": "Attach to API (Docker)",
+            "type": "go",
+            "debugAdapter": "dlv-dap",
+            "request": "attach",
+            "mode": "remote",
+            "port": 4040,
+            "host": "127.0.0.1",
+            "substitutePath": [
+                { "from": "${workspaceFolder}/backend", "to": "/app" }
+            ]
+        }
+    ],
+    "compounds": [
+        {
+            "name": "Attach to all backends (Docker)",
+            "configurations": [
+                "Attach to API (Docker)",
+                "Attach to Outbox Relay (Docker)",
+                "Attach to Consumer (Docker)"
+            ]
         }
     ]
 }

@@ -1,58 +1,72 @@
 .PHONY: *
 .DEFAULT_GOAL := init
 
+COMPOSE = docker compose -f compose.yaml
+DEBUG = $(COMPOSE) -f compose.debug.yaml
+
 init:
-	docker compose run --build --rm init-object-storage
-	docker compose run --build --rm generate-keys
+	$(COMPOSE) run --build --rm init-object-storage
+	$(COMPOSE) run --build --rm generate-keys
 	$(MAKE) migrate
 	$(MAKE) codegen
 	$(MAKE) up
 
 up:
-	docker compose up --build -d api
-	docker compose up --build -d outbox-relay
-	CONSUMER=realtime:personal-delivery docker compose up --build -d consumer
+	$(COMPOSE) up --build -d api
+	$(COMPOSE) up --build -d outbox-relay
+	CONSUMER=realtime:personal-delivery $(COMPOSE) up --build -d consumer
+	$(COMPOSE) up --build -d frontend
+
+debug:
+	$(DEBUG) up --build -d api
+	$(DEBUG) up --build -d outbox-relay
+	CONSUMER=realtime:personal-delivery $(DEBUG) up --build -d consumer
+	$(DEBUG) up --build -d frontend
 
 down:
-	docker compose down --remove-orphans
+	$(COMPOSE) down --remove-orphans
 
 # make migrate args="down --all"
 migrate:
-	docker compose run --build --rm migrate $(or $(args),up)
+	$(COMPOSE) run --build --rm migrate $(or $(args),up)
 
 # make migration_create name=foo
 migration_create:
-	docker compose run --build --rm migrate create -ext sql -dir /migrations -seq $(name)
+	$(COMPOSE) run --build --rm migrate create -ext sql -dir /migrations -seq $(name)
 
 generate-sql:
-	docker compose run --rm go-tools go tool sqlc generate -f ./db/sqlc.yaml
+	$(COMPOSE) run --rm go-tools go tool sqlc generate -f ./db/sqlc.yaml
 
 wire:
-	docker compose run --rm go-tools go tool wire ./internal/platform/bootstrap/api/ && \
-	docker compose run --rm go-tools go tool wire ./internal/platform/bootstrap/outbox_relay/ && \
-	docker compose run --rm go-tools go tool wire ./internal/platform/bootstrap/consumer/
+	$(COMPOSE) run --rm go-tools go tool wire ./internal/platform/bootstrap/api/ && \
+	$(COMPOSE) run --rm go-tools go tool wire ./internal/platform/bootstrap/outbox_relay/ && \
+	$(COMPOSE) run --rm go-tools go tool wire ./internal/platform/bootstrap/consumer/
 
 codegen:
 	$(MAKE) generate-sql
-	docker compose run --rm go-tools go generate ./...
+	$(COMPOSE) run --rm go-tools go generate ./...
 	$(MAKE) wire
 
 test:
-	docker compose run --rm test-backend && \
-	cd ./frontend && pnpm test
+	$(COMPOSE) run --rm test-backend
+	$(MAKE) test-frontend
+
+test-frontend:
+	sh frontend/scripts/test-container.sh
 
 api:
-	docker compose up --build -d api
+	$(COMPOSE) up --build -d api
 
 consumer:
-	CONSUMER=realtime:personal-delivery docker compose up --build -d consumer
+	CONSUMER=realtime:personal-delivery $(COMPOSE) up --build -d consumer
 
 outbox_relay:
-	docker compose up --build -d outbox-relay
+	$(COMPOSE) up --build -d outbox-relay
 
 frontend:
-	cd frontend && pnpm run dev
+	$(COMPOSE) up --build -d frontend-dev
+	$(COMPOSE) --profile dev watch --no-up frontend-dev
 
 lint:
-	docker compose run --rm go-tools go vet ./... && \
-	docker compose run --rm go-tools go fmt ./...
+	$(COMPOSE) run --rm go-tools go vet ./... && \
+	$(COMPOSE) run --rm go-tools go fmt ./...

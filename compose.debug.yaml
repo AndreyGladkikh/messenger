@@ -1,0 +1,22 @@
+services:
+  api:
+    build:
+      target: debug
+    ports:
+      - ${API_HTTP_PORT}:${API_HTTP_PORT}
+      - 4040:4040
+    command: ["dlv", "exec", "/out/api", "--headless=true", "--listen=0.0.0.0:4040", "--api-version=2", "--accept-multiclient", "--continue"]
+
+  outbox-relay:
+    build:
+      target: debug
+    ports:
+      - 4041:4041
+    command: ["dlv", "exec", "/out/outbox_relay", "--headless=true", "--listen=0.0.0.0:4041", "--api-version=2", "--accept-multiclient", "--continue"]
+
+  consumer:
+    build:
+      target: debug
+    ports:
+      - 4042:4042
+    command: ["dlv", "exec", "/out/consumer", "--headless=true", "--listen=0.0.0.0:4042", "--api-version=2", "--accept-multiclient", "--continue", "--", "${CONSUMER:-all}"]

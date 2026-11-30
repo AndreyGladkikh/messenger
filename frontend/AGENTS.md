@@ -75,6 +75,6 @@ import type { Credentials } from '../model/credentials';
 
 - Review every added or changed import for layer direction, slice isolation, public API use, and cycles. The current ESLint configuration does not enforce FSD; passing lint alone does not establish architectural correctness.
 - For frontend code changes, run `npm run lint` and `npm run build` from `frontend/`, plus tests covering the changed behavior. Add or update tests as required by the root instructions; keep unit/component tests with the owning code and integration tests focused on public contracts.
-- There is currently no frontend test script or runner. When changing executable behavior, provide appropriate runnable test coverage and document its command/setup; do not claim lint or compilation replaces tests.
-- The repository's `make test` command runs backend Go tests; backend end-to-end tests are in `backend/test/e2e`. It does not validate frontend behavior. Use it when backend/API integration is affected.
+- Run `make test-frontend` from the repository root for the containerized Playwright suite. Keep new browser tests in `src/` with the owning code. Use the container lint and build commands in the frontend README when working without host Node.
+- Use `make test` when backend/API integration is affected. It runs the Go suite, including `backend/test/e2e`, followed by the frontend suite.
 - For documentation-only changes, check accuracy, links, and the diff; application tests are unnecessary. Report checks performed and any limitations.

@@ -6,6 +6,12 @@ import path from 'path'
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: "/",
+  server: {
+    host: true,
+    port: 8080,
+    strictPort: true,
+  },
   plugins: [
     react(),
     babel({ presets: [reactCompilerPreset()] }),

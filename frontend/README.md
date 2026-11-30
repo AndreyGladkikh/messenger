@@ -1,8 +1,38 @@
 # React + TypeScript + Vite
 
+## Container workflows
+
+Run the Make commands from the repository root with the root `.env` copied from
+`.env.example`. Docker supplies Node, pnpm, and the test browser.
+
+- `make up` starts the optimized frontend with the initialized backend. NGINX
+  serves port 8080 inside the container. `FRONTEND_PORT` selects the host port.
+  `GET /healthz` checks the HTTP server. Production HTTPS terminates at the ingress.
+- `make frontend` starts the development server on `http://localhost:5173`.
+  Compose Watch syncs source edits for Vite hot reload and rebuilds on manifest
+  or lockfile changes. Start the backend with `make up` for live API access.
+- `docker compose build frontend` builds the production image independently.
+- `make test-frontend` runs the mocked Chromium suite with two workers. Its
+  private Vite server uses port 4173 inside the test container. Failure screenshots
+  and traces survive container removal in `frontend/test-results/`. GitHub Actions
+  runs the same command and uploads these files on failure.
+- `docker compose run --build --rm --no-deps frontend-dev pnpm run lint` runs ESLint.
+
+The browser uses `/api` and `/ws` on the frontend origin. Both servers remove
+the `/api` prefix and forward requests to the Go service. Set `API_UPSTREAM` in
+the root `.env` to a reachable `host:port` to use another backend. The default
+in Compose is `api:${API_HTTP_PORT}`. Recreate the service to apply the change
+to an existing image. A Vite server running directly on the host uses
+`127.0.0.1:8090` by default.
+
+For a separate public API origin, set `VITE_API_URL` and `VITE_WS_URL` in the
+root `.env` for Compose or in `frontend/.env` for host development. Vite embeds
+these public values in production assets, so changing them requires rebuilding
+the production image.
+
 ## Browser tests
 
-From `frontend`, install the dependencies and Playwright's Chromium browser once:
+To run tests directly on the host, install dependencies and Chromium from `frontend/`.
 
 ```sh
 pnpm install --frozen-lockfile

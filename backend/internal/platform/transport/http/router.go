@@ -3,6 +3,7 @@ package http
 import (
 	"fmt"
 	"messenger/messenger/internal/identity/infra/token"
+	"messenger/messenger/internal/platform/config"
 	"messenger/messenger/internal/platform/transport/http/contenttype"
 	"messenger/messenger/internal/platform/transport/http/headers"
 	"messenger/messenger/internal/platform/transport/websocket"
@@ -14,6 +15,7 @@ import (
 )
 
 func NewRouter(
+	cfg config.Config,
 	apiHandler StrictServerInterface,
 	errorHandler *ErrorHandler,
 	tokenService *token.Service,
@@ -27,7 +29,7 @@ func NewRouter(
 	mux := chi.NewMux()
 
 	mux.Use(cors.Handler(cors.Options{
-		AllowedOrigins:   []string{"https://localhost:5173", "http://localhost:5173", "localhost:5173"},
+		AllowedOrigins:   []string{cfg.FrontendURL},
 		AllowedMethods:   []string{http.MethodGet, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete, http.MethodOptions},
 		AllowedHeaders:   []string{headers.Accept, headers.Authorization, headers.ContentType, headers.XCSRFToken},
 		ExposedHeaders:   []string{headers.Link},

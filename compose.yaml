@@ -11,7 +11,7 @@ x-backend: &backend-template
   build:
     context: ./backend
     dockerfile: ./build/package/Dockerfile
-    target: build-release-stage
+    target: prod
     args:
       GO_VERSION: ${GO_VERSION}
       HTTP_PORT: ${API_HTTP_PORT}
@@ -22,12 +22,14 @@ x-backend: &backend-template
     APP_HTTP_PORT: ${API_HTTP_PORT}
     APP_AUTH__JWT__PRIVATE_KEY_PATH: ${JWT_PRIVATE_KEY_PATH}
     APP_AUTH__JWT__PUBLIC_KEY_PATH: ${JWT_PUBLIC_KEY_PATH}
+    APP_FRONTEND_URL: http://localhost:${FRONTEND_PORT}
     APP_PROBLEMS_REGISTRY_URL: https://frontend:${FRONTEND_PORT}/problems-registry
-    APP_CDN_HOST: http://object-storage:8333
+    APP_CDN_HOST: http://localhost:8333
     APP_DATABASE__DSN: postgres://${DB_USER}:${DB_PASS}@db:5432/${DB_NAME}
     APP_MQ__DSN: amqp://${MQ_USER}:${MQ_PASS}@mq:5672/
     APP_REDIS__DSN: redis://redis:6379
     APP_OBJECT_STORAGE__DSN: http://object-storage:8333
+    APP_OBJECT_STORAGE__PUBLIC_URL: http://localhost:8333
     AWS_REGION: ${OBJECT_STORAGE_REGION}
     AWS_ACCESS_KEY_ID: ${OBJECT_STORAGE_ACCESS_KEY_ID}
     AWS_SECRET_ACCESS_KEY: ${OBJECT_STORAGE_SECRET_ACCESS_KEY}
@@ -43,7 +45,65 @@ x-go-tools: &go-tools-template
     - go-mod-cache:/go/pkg/mod
     - go-build-cache:/root/.cache/go-build
 
+x-frontend-build: &frontend-build
+  context: ./frontend
+  additional_contexts:
+    nginx: ./frontend/deploy/nginx
+  dockerfile: ./build/package/Dockerfile
+  args:
+    NODE_VERSION: ${NODE_VERSION}
+    NGINX_VERSION: ${NGINX_VERSION}
+    PNPM_VERSION: ${PNPM_VERSION}
+    FRONTEND_PORT: ${FRONTEND_PORT}
+    API_HOST: ${API_HOST}
+    API_PORT: ${API_HTTP_PORT}
+
 services:
+  frontend:
+    build:
+      <<: *frontend-build
+      target: prod
+    ports:
+      - ${FRONTEND_PORT}:${FRONTEND_PORT}
+    networks:
+      - mynet
+    depends_on:
+      - api
+    restart: always
+
+  frontend-dev:
+    profiles: ["dev"]
+    build:
+      <<: *frontend-build
+      target: dev
+    ports:
+      - 127.0.0.1:${FRONTEND_PORT}:${FRONTEND_PORT}
+    networks:
+      - mynet
+    depends_on:
+      - api
+    restart: always
+    develop:
+      watch:
+        - action: sync
+          path: ./frontend
+          target: /app
+        - action: rebuild
+          path: ./frontend/package.json
+        - action: rebuild
+          path: ./frontend/pnpm-lock.yaml
+        - action: rebuild
+          path: ./frontend/build/package/Dockerfile
+
+  test-frontend:
+    profiles: ["tools"]
+    build:
+      <<: *frontend-build
+      target: test
+    # shm_size: 1gb
+    # environment:
+    #   CI: ${CI}
+
   api:
     <<: *backend-template
     ports:
@@ -56,7 +116,7 @@ services:
 
   consumer:
     <<: *backend-template
-    command: ["/app/consumer", "${CONSUMER}"]
+    command: ["/app/consumer", "${CONSUMER:-all}"]
 
   db:
     image: postgres:18.4
@@ -69,7 +129,7 @@ services:
       POSTGRES_PASSWORD: ${DB_PASS}
       POSTGRES_DB: ${DB_NAME}
     ports:
-      - "5432:5432"
+      - 127.0.0.1:5432:5432
     networks:
       - mynet
     healthcheck:
@@ -83,7 +143,7 @@ services:
     image: redis:8.10.1
     restart: always
     ports:
-      - "6379:6379"
+      - 127.0.0.1:6379:6379
     networks:
       - mynet
     healthcheck:
@@ -97,13 +157,15 @@ services:
     image: rabbitmq:4.3.6-management
     restart: always
     ports:
-      - "15672:15672"
-      - "5672:5672"
+      - 127.0.0.1:15672:15672
+      - 127.0.0.1:5672:5672
     environment:
       RABBITMQ_DEFAULT_USER: ${MQ_USER}
       RABBITMQ_DEFAULT_PASS: ${MQ_PASS}
     networks:
       - mynet
+    volumes:
+    - rabbitmq:/var/lib/rabbitmq
     healthcheck:
       test: rabbitmq-diagnostics -q ping
       interval: 5s
@@ -115,8 +177,8 @@ services:
     image: chrislusf/seaweedfs:4.55
     restart: always
     ports:
-      - "8333:8333"
-      - "8888:8888"
+      - 127.0.0.1:8333:8333
+      - 127.0.0.1:8888:8888
     networks:
       - mynet
     environment:
@@ -136,6 +198,7 @@ services:
     profiles: ["tools"]
 
   generate-keys:
+    profiles: ["tools"]
     build:
       context: ./backend/deploy/keys
     volumes:
@@ -156,6 +219,7 @@ services:
     command: ["go", "test", "./..."]
 
   init-object-storage:
+    profiles: ["tools"]
     build:
       context: ./backend/deploy/s3
     environment:
@@ -170,6 +234,7 @@ services:
         condition: service_healthy
 
   migrate:
+    profiles: ["tools"]
     build:
       context: ./backend/deploy/migrate
     volumes:
@@ -190,6 +255,7 @@ volumes:
   go-mod-cache:
   go-build-cache:
   postgres:
+  rabbitmq:
   seaweed:
 
 networks:

@@ -127,12 +127,16 @@ func Initialize(cfg config.Config) (*Api, func(), error) {
 	handle := repository4.NewHandle(repositoryRepository)
 	setUserProfileHandler := command3.NewSetUserProfileHandler(identityService, mediaService, userProfile, handle)
 	handler8 := bootstrap4.ProvideSetUserProfileHandler(setUserProfileHandler, registry)
+	presigner, err := s3.NewPresigner(cfg)
+	if err != nil {
+		cleanup()
+		return nil, nil, err
+	}
 	client, err := s3.New(cfg)
 	if err != nil {
 		cleanup()
 		return nil, nil, err
 	}
-	presigner := s3.NewPresigner(client)
 	objectStorage := object_storage.NewObjectStorage(presigner, client)
 	mediaRepository := repository5.NewMediaRepository(repositoryRepository)
 	uploadRepository := repository5.NewUploadRepository(repositoryRepository)
@@ -196,7 +200,7 @@ func Initialize(cfg config.Config) (*Api, func(), error) {
 	}
 	pubSub, cleanup3 := pubsub.NewPubSub(loggerLogger, redisClient)
 	websocketHandler := websocket.NewHandler(loggerLogger, storeStore, pubSub)
-	mux, err := http.NewRouter(apiHandler, errorHandler, tokenService, websocketHandler)
+	mux, err := http.NewRouter(cfg, apiHandler, errorHandler, tokenService, websocketHandler)
 	if err != nil {
 		cleanup3()
 		cleanup2()
