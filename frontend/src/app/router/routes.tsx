@@ -23,6 +23,10 @@ export const routes: RouteObject[] = [
         middleware: [protectedMiddleware],
         children: [
           { index: true, loader: homeProfileLoader, Component: HomePage },
+          { path: 'chats/:conversationId/*', loader: homeProfileLoader, Component: HomePage },
+          { path: 'communities', loader: homeProfileLoader, Component: HomePage },
+          { path: 'profile', loader: homeProfileLoader, Component: HomePage },
+          { path: 'settings', loader: homeProfileLoader, Component: HomePage },
         ],
       },
       {

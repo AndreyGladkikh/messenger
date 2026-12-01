@@ -1,131 +1,89 @@
-import { Check, CheckCheck, FileText, Play } from 'lucide-react'
-import { Avatar } from './Avatar'
-import type { Message } from '@/shared/lib/messenger-data'
+import { CheckCheck, FileText, Play } from 'lucide-react'
 import { cn } from '@/shared/lib'
+import type { Message } from '../model/messenger'
+import { Avatar } from './Avatar'
 
 function initialsFrom(name: string) {
-  return name
-    .split(' ')
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join('')
-    .toUpperCase()
+  return name.split(' ').slice(0, 2).map((part) => Array.from(part)[0]).join('').toUpperCase()
 }
 
 type MessageBubbleProps = {
   message: Message
   showAuthor: boolean
   isGroup: boolean
+  grouped: boolean
 }
 
-export function MessageBubble({ message, showAuthor, isGroup }: MessageBubbleProps) {
+export function MessageBubble({ message, showAuthor, isGroup, grouped }: MessageBubbleProps) {
   const { outgoing, attachment } = message
+  const status = message.status === 'local-preview'
+    ? 'Сохранено только в этом демо'
+    : message.status === 'read'
+      ? 'Прочитано'
+      : message.status === 'delivered'
+        ? 'Доставлено'
+        : message.status === 'sent'
+          ? 'Отправлено'
+          : undefined
 
   return (
-    <div className={cn('flex items-end gap-2', outgoing ? 'justify-end' : 'justify-start')}>
-      {!outgoing && isGroup && (
-        <span className={cn('mb-1', showAuthor ? 'opacity-100' : 'invisible')}>
-          <Avatar initials={initialsFrom(message.authorId)} size="sm" />
-        </span>
+    <article
+      data-message-id={message.id}
+      className={cn(
+        'flex items-end gap-2',
+        grouped ? 'mt-1' : 'mt-4',
+        outgoing && !isGroup ? 'justify-end' : 'justify-start',
       )}
+      aria-label={`Сообщение от ${message.authorId}, ${message.time}`}
+    >
+      {!outgoing ? (
+        <span className={cn('mb-1', showAuthor ? 'opacity-100' : 'invisible')} aria-hidden={!showAuthor}>
+          <Avatar initials={initialsFrom(message.authorId)} size="message" />
+        </span>
+      ) : null}
 
       <div
         className={cn(
-          'flex max-w-[min(34rem,78%)] flex-col gap-1.5 px-3.5 py-2.5 text-sm leading-relaxed',
-          outgoing
-            ? 'rounded-2xl rounded-br-md bg-primary text-primary-foreground'
-            : 'rounded-2xl rounded-bl-md bg-card text-card-foreground ring-1 ring-border',
+          'flex max-w-[80%] flex-col gap-2 rounded-2xl px-4 py-3 text-base leading-6 text-message-foreground sm:max-w-[min(40rem,80%)]',
+          outgoing ? 'bg-message-outgoing' : 'bg-message-incoming',
         )}
       >
-        {!outgoing && isGroup && showAuthor && (
-          <span className="text-xs font-medium text-primary">{message.authorId}</span>
-        )}
+        {!outgoing && isGroup && showAuthor ? (
+          <span className="text-sm leading-5 font-semibold text-accent-foreground">{message.authorId}</span>
+        ) : null}
 
-        {message.text && <p className="text-pretty">{message.text}</p>}
+        {message.text ? <p className="m-0 whitespace-pre-wrap break-words">{message.text}</p> : null}
 
-        {attachment?.kind === 'file' && (
-          <div
-            className={cn(
-              'flex items-center gap-2.5 rounded-xl px-2.5 py-2',
-              outgoing ? 'bg-primary-foreground/12' : 'bg-secondary',
-            )}
-          >
-            <FileText className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            <span className="flex min-w-0 flex-col">
-              <span className="truncate text-xs font-medium">{attachment.name}</span>
-              <span
-                className={cn(
-                  'font-mono text-[11px]',
-                  outgoing ? 'text-primary-foreground/70' : 'text-muted-foreground',
-                )}
-              >
-                {attachment.meta}
-              </span>
+        {attachment?.kind === 'file' ? (
+          <div className="flex min-h-18 min-w-0 items-center gap-3 rounded-xl bg-card px-3 py-2 ring-1 ring-border">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+              <FileText className="size-5" aria-hidden="true" />
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate text-sm leading-5 font-semibold">{attachment.name}</span>
+              <span className="text-xs leading-4 text-message-meta">{attachment.meta}</span>
             </span>
           </div>
-        )}
+        ) : null}
 
-        {attachment?.kind === 'voice' && (
-          <div className="flex items-center gap-2.5">
-            <span
-              className={cn(
-                'flex size-8 shrink-0 items-center justify-center rounded-full',
-                outgoing ? 'bg-primary-foreground/15' : 'bg-secondary',
-              )}
-            >
-              <Play className="size-3.5" strokeWidth={2} aria-hidden="true" />
+        {attachment?.kind === 'voice' ? (
+          <div className="flex min-h-11 items-center gap-3">
+            <span className="flex size-11 items-center justify-center rounded-full bg-card text-accent-foreground">
+              <Play className="size-4" aria-hidden="true" />
             </span>
-            <span className="flex items-end gap-0.5" aria-hidden="true">
-              {[8, 14, 20, 11, 24, 16, 9, 18, 22, 12, 7, 15, 19, 10].map((height, index) => (
-                <span
-                  key={index}
-                  style={{ height }}
-                  className={cn(
-                    'w-0.5 rounded-full',
-                    outgoing ? 'bg-primary-foreground/50' : 'bg-muted-foreground/45',
-                  )}
-                />
-              ))}
-            </span>
-            <span
-              className={cn(
-                'font-mono text-[11px]',
-                outgoing ? 'text-primary-foreground/70' : 'text-muted-foreground',
-              )}
-            >
-              {attachment.meta}
-            </span>
+            <span className="text-sm text-message-meta">{attachment.meta}</span>
           </div>
-        )}
+        ) : null}
 
-        <span
-          className={cn(
-            'flex items-center gap-1 self-end font-mono text-[10px]',
-            outgoing ? 'text-primary-foreground/70' : 'text-muted-foreground',
-          )}
-        >
+        <span className="flex items-center gap-1 self-end text-xs leading-4 text-message-meta tabular-nums">
           {message.time}
-          {outgoing &&
-            (message.status === 'read' || message.status === 'delivered' ? (
-              <CheckCheck
-                className={cn('size-3.5', message.status === 'read' && 'text-primary-foreground')}
-                strokeWidth={2}
-                aria-hidden="true"
-              />
-            ) : (
-              <Check className="size-3.5" strokeWidth={2} aria-hidden="true" />
-            ))}
-          {outgoing && (
-            <span className="sr-only">
-              {message.status === 'read'
-                ? 'Прочитано'
-                : message.status === 'delivered'
-                  ? 'Доставлено'
-                  : 'Отправлено'}
-            </span>
-          )}
+          {outgoing && status ? <CheckCheck className="size-4" strokeWidth={1.75} aria-hidden="true" /> : null}
+          {outgoing && status ? <span className="sr-only">{status}</span> : null}
         </span>
+        {message.status === 'local-preview' ? (
+          <span className="text-right text-xs leading-4 text-warning">Демонстрация · не отправлено на сервер</span>
+        ) : null}
       </div>
-    </div>
+    </article>
   )
 }

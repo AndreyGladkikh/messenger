@@ -7,13 +7,14 @@ type AvatarProps = {
   alt?: string
   online?: boolean
   className?: string
-  size?: 'sm' | 'md' | 'lg'
+  size?: 'message' | 'md' | 'header' | 'profile'
 }
 
 const sizes = {
-  sm: 'size-8 text-[11px]',
-  md: 'size-10 text-xs',
-  lg: 'size-11 text-sm',
+  message: 'size-8 text-xs',
+  md: 'size-10 text-sm',
+  header: 'size-12 text-base',
+  profile: 'size-20 text-2xl',
 }
 
 export function Avatar({ initials, src, alt = '', online = false, className, size = 'md' }: AvatarProps) {
@@ -23,7 +24,7 @@ export function Avatar({ initials, src, alt = '', online = false, className, siz
     <span className={cn('relative inline-flex shrink-0', className)}>
       <span
         className={cn(
-          'relative flex items-center justify-center overflow-hidden rounded-full bg-secondary font-medium tracking-wide text-secondary-foreground ring-1 ring-border ring-inset',
+          'relative flex items-center justify-center overflow-hidden rounded-full bg-accent font-semibold text-accent-foreground ring-1 ring-border ring-inset',
           sizes[size],
         )}
       >
@@ -38,8 +39,8 @@ export function Avatar({ initials, src, alt = '', online = false, className, siz
         )}
       </span>
       {online && (
-        <span className="absolute -right-0.5 -bottom-0.5 flex size-3 items-center justify-center rounded-full bg-background">
-          <span className="size-2 rounded-full bg-primary" />
+        <span className="absolute -right-0.5 -bottom-0.5 flex size-3.5 items-center justify-center rounded-full bg-card">
+          <span className="size-2.5 rounded-full bg-success" />
           <span className="sr-only">в сети</span>
         </span>
       )}

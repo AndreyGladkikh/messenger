@@ -1,7 +1,8 @@
-import { LogOut } from 'lucide-react'
-import { useLoaderData, useNavigate } from 'react-router'
+import { LogOut, Settings, UserRound } from 'lucide-react'
+import { useNavigate } from 'react-router'
 import { useSignOut } from '@/features/auth'
 import type { Profile } from '@/entities/profile'
+import { clearDrafts } from '../model/drafts'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import {
@@ -15,8 +16,12 @@ import {
 } from '@/shared/ui/dropdown-menu'
 import { Avatar } from './Avatar'
 
-export function AccountMenu() {
-  const profile = useLoaderData<Profile>()
+type AccountMenuProps = {
+  accountId: string
+  profile: Profile
+}
+
+export function AccountMenu({ accountId, profile }: AccountMenuProps) {
   const navigate = useNavigate()
   const signOut = useSignOut()
   const displayName = profile.displayName
@@ -28,6 +33,7 @@ export function AccountMenu() {
 
     signOut.mutate(undefined, {
       onSuccess: () => {
+        clearDrafts(accountId)
         void navigate('/auth/login', { replace: true })
       },
     })
@@ -36,10 +42,14 @@ export function AccountMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button variant="ghost" size="icon" className="size-10 rounded-full" />}
+        render={<Button variant="ghost" className="h-auto w-full justify-start gap-3 px-2 py-2" />}
         aria-label="Account menu"
       >
-        <Avatar initials={initials} src={profile.avatarUrl} alt={`${displayName} profile photo`} size="sm" online />
+        <Avatar initials={initials} src={profile.avatarUrl} alt={`${displayName} profile photo`} size="md" />
+        <span className="flex min-w-0 flex-1 flex-col items-start">
+          <span className="truncate text-sm font-semibold">Мой профиль</span>
+          <span className="truncate text-xs font-normal text-muted-foreground">{displayName}</span>
+        </span>
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="start" sideOffset={12} className="w-56">
         <DropdownMenuGroup>
@@ -50,14 +60,23 @@ export function AccountMenu() {
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
+          <DropdownMenuItem onClick={() => void navigate('/profile')}>
+            <UserRound aria-hidden="true" />
+            Профиль
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => void navigate('/settings')}>
+            <Settings aria-hidden="true" />
+            Настройки
+          </DropdownMenuItem>
           <DropdownMenuItem
             variant="destructive"
+            aria-label={signOut.isPending ? 'Signing out…' : 'Sign out'}
             closeOnClick={false}
             disabled={signOut.isPending}
             onClick={handleSignOut}
           >
             <LogOut aria-hidden="true" />
-            {signOut.isPending ? 'Signing out…' : 'Sign out'}
+            {signOut.isPending ? 'Выходим…' : 'Выйти'}
           </DropdownMenuItem>
         </DropdownMenuGroup>
         {signOut.isError && (

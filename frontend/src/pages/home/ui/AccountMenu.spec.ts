@@ -52,7 +52,7 @@ test('avatar menu shows the account and an icon, supports keyboard use and dismi
 
   await trigger.press('ArrowDown')
   await expect(menu).toBeVisible()
-  await expect(signOut).toBeFocused()
+  await expect(page.getByRole('menuitem', { name: 'Профиль', exact: true })).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(trigger).toBeFocused()
 
@@ -154,6 +154,7 @@ test('sign out sends the session cookie once, waits, clears private cache and re
 
   await page.goto('/')
   await expect(page.getByRole('button', { name: 'Account menu' })).toBeVisible()
+  await page.evaluate((id) => localStorage.setItem(`messenger:drafts:${id}`, JSON.stringify({ 'anna-smirnova': 'Private draft' })), accountId)
   const historyLength = await page.evaluate(() => history.length)
   await page.evaluate(async ({ moduleUrl, queryKey }) => {
     const { default: queryClient } = await import(moduleUrl)
@@ -183,6 +184,7 @@ test('sign out sends the session cookie once, waits, clears private cache and re
   await expect(page.getByRole('button', { name: 'Account menu' })).not.toBeVisible()
   expect(await page.evaluate(() => history.length)).toBe(historyLength)
   expect((await context.cookies()).some((cookie) => cookie.name === 'refresh_token')).toBe(false)
+  expect(await page.evaluate((id) => localStorage.getItem(`messenger:drafts:${id}`), accountId)).toBeNull()
   const privateData = await page.evaluate(async ({ moduleUrl, queryKey, id }) => {
     const { default: queryClient } = await import(moduleUrl)
     return {

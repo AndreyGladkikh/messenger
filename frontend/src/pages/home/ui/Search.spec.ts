@@ -53,15 +53,15 @@ test('searches with a trimmed encoded query, groups results and restores the cha
 
   await page.goto('/')
   const input = page.getByRole('searchbox', { name: 'Поиск' })
-  await expect(input).toHaveAttribute('placeholder', 'Поиск')
+  await expect(input).toHaveAttribute('placeholder', 'Поиск людей и чатов')
 
   await input.fill('   ')
   await page.waitForTimeout(350)
   expect(requests).toHaveLength(0)
 
-  const unreadFilter = page.getByRole('tab', { name: 'Непрочитанные' })
+  const unreadFilter = page.getByRole('button', { name: 'Непрочитанные' })
   await unreadFilter.click()
-  await expect(unreadFilter).toHaveAttribute('aria-selected', 'true')
+  await expect(unreadFilter).toHaveAttribute('aria-pressed', 'true')
 
   await input.fill('  Юлия & Co  ')
   await page.waitForTimeout(150)
@@ -87,12 +87,12 @@ test('searches with a trimmed encoded query, groups results and restores the cha
   await expect(fallbackResult.getByText('НА', { exact: true })).toBeVisible()
   await expect(fallbackResult.getByText(/^@/)).toHaveCount(0)
   await expect(fallbackResult.getByRole('button')).toHaveCount(0)
-  await expect(page.locator('section').getByRole('heading', { name: 'Продуктовый дизайн' })).toBeVisible()
-  await expect(page.getByRole('tablist', { name: 'Фильтр чатов' })).not.toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Выберите разговор' })).toBeVisible()
+  await expect(page.getByLabel('Фильтр чатов')).not.toBeVisible()
 
   await input.fill('')
   await expect(unreadFilter).toBeVisible()
-  await expect(unreadFilter).toHaveAttribute('aria-selected', 'true')
+  await expect(unreadFilter).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByText('Юлия Орлова', { exact: true })).not.toBeVisible()
 })
 

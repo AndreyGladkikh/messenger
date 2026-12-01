@@ -9,9 +9,7 @@ import queryClient from './shared/lib/query-client';
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <div className="typeset">
-        <RouterProvider router={router} />
-      </div>
+      <RouterProvider router={router} />
     </QueryClientProvider>
   </StrictMode>,
 )

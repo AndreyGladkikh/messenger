@@ -1,8 +1,12 @@
 import { Outlet, useNavigation } from 'react-router'
-import { PageLoading } from '@/pages/error'
 
 export function LoadingRouteBoundary() {
   const navigation = useNavigation()
 
-  return navigation.state === 'idle' ? <Outlet /> : <PageLoading />
+  return (
+    <div aria-busy={navigation.state !== 'idle'}>
+      <Outlet />
+      {navigation.state !== 'idle' ? <span className="sr-only" role="status">Загрузка страницы…</span> : null}
+    </div>
+  )
 }
