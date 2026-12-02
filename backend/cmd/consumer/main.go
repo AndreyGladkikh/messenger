@@ -3,23 +3,25 @@ package main
 import (
 	"context"
 	"errors"
-	"os"
+	"fmt"
 	"log"
 	"messenger/messenger/internal/platform/bootstrap/consumer"
 	"messenger/messenger/internal/platform/config"
+	"os"
+	"os/signal"
+	"syscall"
 )
 
 func main() {
-	if err := run(); err != nil {
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+
+	if err := run(ctx); err != nil {
 		log.Fatalln(err)
 	}
 }
 
-func run() error {
-	ctx := context.Background()
-
-	cfg := config.Load()
-
+func run(ctx context.Context) error {
 	args := os.Args
 	if len(args) < 2 {
 		return errors.New("consumer name is required as the first argument")
@@ -27,16 +29,19 @@ func run() error {
 
 	cnsmrName := args[1]
 
-	container, cleanup, err := consumer.Initialize(cfg)
+	container, cleanup, err := consumer.Initialize(config.MustLoad())
 	if err != nil {
-		return err
+		return fmt.Errorf("init consumer %q: %w", cnsmrName, err)
 	}
 	defer cleanup()
 
-	if runner, ok := container.Consumers[cnsmrName]; ok {
-		if err := runner.Run(ctx); err != nil {
-			return err
-		}
+	runner, ok := container.Consumers[cnsmrName]
+	if !ok {
+		return fmt.Errorf("unknown consumer %q", cnsmrName)
+	}
+
+	if err := runner.Run(ctx); err != nil {
+		return err
 	}
 
 	return nil

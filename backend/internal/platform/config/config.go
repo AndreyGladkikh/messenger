@@ -23,7 +23,7 @@ const (
 type Config struct {
 	Env                 Env
 	Auth                Auth
-	FrontendURL string
+	FrontendURL         string
 	ProblemsRegistryURL string
 	Database            Database
 	Migrations          Migrations
@@ -32,6 +32,7 @@ type Config struct {
 	MQ                  MQ
 	ObjectStorage       ObjectStorage
 	CDNHost             string
+	OutboxMaxRetries    int
 }
 
 type Auth struct {
@@ -59,11 +60,11 @@ type MQ struct {
 }
 
 type ObjectStorage struct {
-	DSN string
+	DSN       string
 	PublicURL string
 }
 
-func Load() Config {
+func MustLoad() Config {
 	appenv := Env(os.Getenv("APP_ENV"))
 	switch appenv {
 	case EnvLocal, EnvDev, EnvStage, EnvProd:

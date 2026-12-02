@@ -30,10 +30,6 @@ RUN CGO_ENABLED=0 GOOS=linux go build -gcflags="all=-N -l" -o /out/outbox_relay 
 ARG HTTP_PORT
 EXPOSE ${HTTP_PORT} 4040 4041 4042
 
-FROM build AS test
-
-RUN go test -v ./...
-
 FROM gcr.io/distroless/base-debian13 AS prod
 
 WORKDIR /app

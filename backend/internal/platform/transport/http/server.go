@@ -30,20 +30,35 @@ func NewServer(
 }
 
 func (s *Server) Run(ctx context.Context) error {
-	go func() {
-		<-ctx.Done()
-		s.logger.Info("http server stopped", "error", ctx.Err())
+	errCh := make(chan error, 1)
 
-		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	go func() {
+		errCh <- s.httpServer.ListenAndServe()
+	}()
+	s.logger.Info("http server started")
+
+	select {
+	case err := <-errCh:
+		if errors.Is(err, http.ErrServerClosed) {
+			return nil
+		}
+		return fmt.Errorf("serve http: %w", err)
+	case <-ctx.Done():
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
 
-		s.httpServer.Shutdown(ctx)
-	}()
+		err := s.httpServer.Shutdown(shutdownCtx)
+		if err != nil {
+			closeErr := s.httpServer.Close()
+			<-errCh
+			return fmt.Errorf("http shutdown and close: %w", errors.Join(err, closeErr))
+		}
 
-	s.logger.Info("http server started")
-	if err := s.httpServer.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
-		return err
+		err = <-errCh
+		if err != nil && !errors.Is(err, http.ErrServerClosed) {
+			return err
+		}
+
+		return nil
 	}
-
-	return nil
 }

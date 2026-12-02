@@ -5,8 +5,9 @@ COMPOSE = docker compose -f compose.yaml
 DEBUG = $(COMPOSE) -f compose.debug.yaml
 
 init:
-	$(COMPOSE) run --build --rm init-object-storage
+	if [ ! -f .env ]; then cp .env.example .env; fi
 	$(COMPOSE) run --build --rm generate-keys
+	$(COMPOSE) run --build --rm init-object-storage
 	$(MAKE) migrate
 	$(MAKE) codegen
 	$(MAKE) up
@@ -48,8 +49,11 @@ codegen:
 	$(MAKE) wire
 
 test:
-	$(COMPOSE) run --rm test-backend
+	$(MAKE) test-backend
 	$(MAKE) test-frontend
+
+test-backend:
+	$(COMPOSE) run --rm test-backend
 
 test-frontend:
 	sh frontend/scripts/test-container.sh

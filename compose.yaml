@@ -30,6 +30,7 @@ x-backend: &backend-template
     APP_REDIS__DSN: redis://redis:6379
     APP_OBJECT_STORAGE__DSN: http://object-storage:8333
     APP_OBJECT_STORAGE__PUBLIC_URL: http://localhost:8333
+    APP_OUTBOX_MAX_RETRIES: 5
     AWS_REGION: ${OBJECT_STORAGE_REGION}
     AWS_ACCESS_KEY_ID: ${OBJECT_STORAGE_ACCESS_KEY_ID}
     AWS_SECRET_ACCESS_KEY: ${OBJECT_STORAGE_SECRET_ACCESS_KEY}
@@ -39,9 +40,9 @@ x-backend: &backend-template
 
 x-go-tools: &go-tools-template
   image: golang:${GO_VERSION:-latest}
-  working_dir: /workspace
+  working_dir: /app
   volumes:
-    - ./backend:/workspace
+    - ./backend:/app
     - go-mod-cache:/go/pkg/mod
     - go-build-cache:/root/.cache/go-build
 
@@ -202,15 +203,17 @@ services:
     build:
       context: ./backend/deploy/keys
     volumes:
+      - ./backend/deploy/keys:/app
       - ./backend/keys:/keys
     environment:
       KEYS_DIR: /keys
+    command: ["sh", "/app/generate.sh"]
 
   test-backend:
     <<: *go-tools-template
     profiles: ["tools"]
     volumes:
-      - ./backend:/workspace
+      - ./backend:/app
       - go-mod-cache:/go/pkg/mod
       - go-build-cache:/root/.cache/go-build
       - /var/run/docker.sock.raw:/var/run/docker.sock
@@ -220,8 +223,9 @@ services:
 
   init-object-storage:
     profiles: ["tools"]
-    build:
-      context: ./backend/deploy/s3
+    image: amazon/aws-cli:2.40.3
+    volumes:
+      - ./backend/deploy/s3:/app
     environment:
       AWS_ACCESS_KEY_ID: ${OBJECT_STORAGE_ACCESS_KEY_ID}
       AWS_SECRET_ACCESS_KEY: ${OBJECT_STORAGE_SECRET_ACCESS_KEY}
@@ -232,12 +236,13 @@ services:
     depends_on:
       object-storage:
         condition: service_healthy
+    entrypoint: ["sh", "/app/init.sh"]
 
   migrate:
     profiles: ["tools"]
-    build:
-      context: ./backend/deploy/migrate
+    image: migrate/migrate:v4.20.1
     volumes:
+      - ./backend/deploy/migrate:/app
       - ./backend/db/migrations:/migrations
     environment:
       DB_HOST: db
@@ -250,6 +255,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    entrypoint: ["sh", "/app/migrate.sh"]
+    command: ["up"]
 
 volumes:
   go-mod-cache:

@@ -2,7 +2,7 @@
 set -eu
 umask 077
 
-KEYS_DIR="${KEYS_DIR:-./backend/keys}"
+KEYS_DIR="${KEYS_DIR:?required}"
 JWT_KEYS_DIR="${KEYS_DIR}/jwt"
 
 mkdir -p "$JWT_KEYS_DIR"

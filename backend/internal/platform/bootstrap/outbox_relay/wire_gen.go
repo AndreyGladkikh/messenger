@@ -45,7 +45,7 @@ func Initialize(cfg config.Config) (*Relay, func(), error) {
 	producersProducers := &producers.Producers{
 		ConversationIntegrationEventsProducer: conversationIntegrationEventsProducer,
 	}
-	outboxRelay := outbox_relay.New(loggerLogger, eventService, manager, producersProducers)
+	outboxRelay := outbox_relay.New(cfg, loggerLogger, eventService, manager, producersProducers)
 	relay := &Relay{
 		OutboxRelay: outboxRelay,
 	}

@@ -4,9 +4,9 @@ import (
 	"context"
 	"encoding/json/v2"
 	"fmt"
-	"log"
 	"messenger/messenger/internal/platform/logger"
 	"messenger/messenger/internal/platform/rabbitmq/exchanges"
+	"time"
 
 	amqp "github.com/rabbitmq/amqp091-go"
 )
@@ -88,7 +88,8 @@ func NewConsumer(
 }
 
 func (c *Consumer) Run(ctx context.Context) error {
-	msgs, err := c.rmqChan.Consume(
+	msgs, err := c.rmqChan.ConsumeWithContext(
+		ctx,
 		c.queue.Name,
 		"",
 		false,
@@ -98,45 +99,72 @@ func (c *Consumer) Run(ctx context.Context) error {
 		nil,
 	)
 	if err != nil {
-		return fmt.Errorf("rabbitmq consumer: failed to register a consumer %q: %w", c.name, err)
+		return fmt.Errorf("register rabbitmq consumer %q: %w", c.name, err)
 	}
 
-	var forever chan struct{}
+	errCh := make(chan error, 1)
+	stopWork := make(chan struct{}, 1)
 
 	go func() {
-		for d := range msgs {
-			logErr := func(msg string, args ...any) {
-				args = append([]any{
+		errCh <- c.run(ctx, msgs, stopWork)
+	}()
+	c.logger.InfoContext(ctx, fmt.Sprintf("consumer %q started", c.name))
+
+	select {
+	case err := <-errCh:
+		return err
+	case <-ctx.Done():
+		<-time.After(30 * time.Second)
+		stopWork <- struct{}{}
+	}
+
+	return nil
+}
+
+func (c *Consumer) run(ctx context.Context, msgs <-chan amqp.Delivery, stopWork <-chan struct{}) error {
+	workCtx, cancelWork := context.WithCancel(context.Background())
+	defer cancelWork()
+
+	go func() {
+		<-stopWork
+		cancelWork()
+	}()
+
+	for {
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case d, ok := <-msgs:
+			if !ok {
+				return nil
+			}
+
+			c.logger.DebugContext(workCtx, "received a message: %s", d.Body)
+
+			logData := func(args ...any) []any {
+				return append([]any{
 					"consumer", c.name,
 					"msg", d.Body,
 				}, args...)
-				c.logger.ErrorContext(ctx, fmt.Sprintf("rabbitmq consumer: %s", msg), args...)
 			}
-
-			log.Printf("Received a message: %s", d.Body)
 
 			var envlp Envelope
 			err := json.Unmarshal(d.Body, &envlp)
+			if err == nil {
+				err = c.handler.Handle(workCtx, envlp)
+			}
 			if err != nil {
-				logErr("failed to decode message", "err", err)
-				d.Nack(false, false)
+				c.logger.ErrorContext(workCtx, "rabbitmq consumer: handle message", logData("err", err)...)
+				if err := d.Nack(false, false); err != nil {
+					return fmt.Errorf("reject delivery: %w", err)
+				}
 				continue
 			}
-
-			err = c.handler.Handle(ctx, envlp)
-			if err != nil {
-				logErr("failed to handle message", "err", err)
-				d.Nack(false, false)
-				continue
+			if err := d.Ack(false); err != nil {
+				return fmt.Errorf("acknowledge delivery: %w", err)
 			}
-			d.Ack(false)
 		}
-	}()
-
-	log.Printf(" [*] Waiting for messages. To exit press CTRL+C")
-	<-forever
-
-	return nil
+	}
 }
 
 type Handler interface {

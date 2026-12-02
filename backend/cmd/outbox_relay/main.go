@@ -10,29 +10,24 @@ import (
 )
 
 func main() {
-	cfg := config.Load()
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
 
-	relay, cleanup, err := outbox_relay.Initialize(cfg)
+	if err := run(ctx); err != nil {
+		log.Fatalln(err)
+	}
+}
+
+func run(ctx context.Context) error {
+	container, cleanup, err := outbox_relay.Initialize(config.MustLoad())
 	if err != nil {
-		log.Fatal("outbox relay: failed to init dependencies", "err", err)
+		log.Fatal("init outbox relay", "err", err)
 	}
 	defer cleanup()
 
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	if err := container.OutboxRelay.Run(ctx); err != nil {
+		return err
+	}
 
-	errc := make(chan error, 1)
-	go func() {
-		errc <- relay.OutboxRelay.Run(ctx)
-	}()
-
-	interruptCtx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
-	defer stop()
-
-	go func() {
-		<-interruptCtx.Done()
-		cancel()
-	}()
-
-	<-errc
+	return nil
 }
