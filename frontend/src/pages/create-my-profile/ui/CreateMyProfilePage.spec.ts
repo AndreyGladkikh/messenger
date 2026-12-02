@@ -89,11 +89,11 @@ async function mockSession(page: Page, options: { signedIn?: boolean, hasProfile
     }),
   }
 
-  await page.route('**/api/auth/me', (route) => session.signedIn
+  await page.route('/auth/me', (route) => session.signedIn
     ? route.fulfill({ json: { id: accountId, type: 'user' } })
     : problem(route, 401))
-  await page.route('**/api/auth/users/refresh-tokens', (route) => problem(route, 401))
-  await page.route('**/api/me/profile', (route) => {
+  await page.route('/auth/users/refresh-tokens', (route) => problem(route, 401))
+  await page.route('/me/profile', (route) => {
     if (route.request().method() === 'POST') {
       session.submissions += 1
       return session.create(route)
@@ -102,17 +102,17 @@ async function mockSession(page: Page, options: { signedIn?: boolean, hasProfile
     if (session.profileStatus) return problem(route, session.profileStatus)
     return session.hasProfile ? route.fulfill({ json: session.savedProfile }) : problem(route, 404)
   })
-  await page.route('**/api/media/uploads/*/complete', (route) => {
+  await page.route('/media/uploads/*/complete', (route) => {
     session.uploadCompletions += 1
     session.requestOrder.push('complete')
     return session.completeUpload(route)
   })
-  await page.route('**/api/media/uploads', (route) => {
+  await page.route('/media/uploads', (route) => {
     session.uploadInitializations += 1
     session.requestOrder.push('init')
     return session.initUpload(route)
   })
-  await page.route('**/api/media/*/url', (route) => {
+  await page.route('/media/*/url', (route) => {
     session.avatarUrlReads += 1
     return route.fulfill({ json: { url: `${storageOrigin}/object-storage/saved-avatar` } })
   })
@@ -190,7 +190,7 @@ test('creates a display-name-only profile and omits blank optional fields', asyn
   await page.getByLabel('Display Name', { exact: true }).fill(` ${profile.displayName} `)
   await page.getByLabel('Username (optional)', { exact: true }).fill('   ')
   await page.getByLabel('Bio (optional)', { exact: true }).fill('   ')
-  const requestPromise = page.waitForRequest((request) => request.url().endsWith('/api/me/profile') && request.method() === 'POST')
+  const requestPromise = page.waitForRequest((request) => new URL(request.url()).pathname === '/me/profile' && request.method() === 'POST')
   await page.getByRole('button', { name: 'Create profile', exact: true }).click()
 
   expect((await requestPromise).postDataJSON()).toEqual({ displayName: profile.displayName })
@@ -221,7 +221,7 @@ test('creates the profile once with trimmed fields and cookies, verifies it afte
   await page.getByLabel('Birthday (optional)', { exact: true }).fill('1996-02-29')
   const historyLength = await page.evaluate(() => history.length)
   const readsBeforeCreation = session.profileReads
-  const requestPromise = page.waitForRequest((request) => request.url().endsWith('/api/me/profile') && request.method() === 'POST')
+  const requestPromise = page.waitForRequest((request) => new URL(request.url()).pathname === '/me/profile' && request.method() === 'POST')
   await page.getByRole('button', { name: 'Create profile', exact: true }).click()
   const request = await requestPromise
 
@@ -280,7 +280,7 @@ test('reuses a completed avatar upload after a taken username and accepts a corr
   expect(session.submissions).toBe(1)
 
   await page.getByLabel('Username (optional)', { exact: true }).fill('anya_sokolova')
-  const requestPromise = page.waitForRequest((request) => request.url().endsWith('/api/me/profile') && request.method() === 'POST')
+  const requestPromise = page.waitForRequest((request) => new URL(request.url()).pathname === '/me/profile' && request.method() === 'POST')
   await page.getByRole('button', { name: 'Create profile', exact: true }).click()
   expect((await requestPromise).postDataJSON()).toEqual({ ...profile, handle: 'anya_sokolova', avatarMediaId: 'media-1' })
   await expect(page).toHaveURL('/')
@@ -333,10 +333,10 @@ test('previews and removes an avatar, then uploads it through media endpoints be
   expect(await avatar.evaluate((input: HTMLInputElement) => input.files?.length)).toBe(0)
 
   await avatar.setInputFiles(avatarImage)
-  const initPromise = page.waitForRequest((request) => request.url().endsWith('/api/media/uploads'))
+  const initPromise = page.waitForRequest('/media/uploads')
   const putPromise = page.waitForRequest((request) => request.url().includes('/object-storage/upload-1'))
-  const completePromise = page.waitForRequest((request) => request.url().endsWith('/api/media/uploads/upload-1/complete'))
-  const profilePromise = page.waitForRequest((request) => request.url().endsWith('/api/me/profile') && request.method() === 'POST')
+  const completePromise = page.waitForRequest('/media/uploads/upload-1/complete')
+  const profilePromise = page.waitForRequest((request) => new URL(request.url()).pathname === '/me/profile' && request.method() === 'POST')
   await page.getByRole('button', { name: 'Create profile', exact: true }).click()
   const [initRequest, putRequest, completeRequest, profileRequest] = await Promise.all([
     initPromise, putPromise, completePromise, profilePromise,
@@ -473,7 +473,7 @@ test('removing an avatar after profile creation fails omits the completed media 
   await expect(page.getByRole('alert')).toContainText('Could not create your profile')
   await expectMessengerLocked(page)
   await page.getByRole('button', { name: 'Remove image', exact: true }).click()
-  const requestPromise = page.waitForRequest((request) => request.url().endsWith('/api/me/profile') && request.method() === 'POST')
+  const requestPromise = page.waitForRequest((request) => new URL(request.url()).pathname === '/me/profile' && request.method() === 'POST')
   await page.getByRole('button', { name: 'Create profile', exact: true }).click()
   expect((await requestPromise).postDataJSON()).toEqual(profile)
   await expect(page).toHaveURL('/')
@@ -502,7 +502,7 @@ test('replacing an avatar after profile creation fails uploads the replacement',
   await expect(page.getByRole('alert')).toContainText('Could not create your profile')
 
   await avatar.setInputFiles(replacement)
-  const profileRequest = page.waitForRequest((request) => request.url().endsWith('/api/me/profile') && request.method() === 'POST')
+  const profileRequest = page.waitForRequest((request) => new URL(request.url()).pathname === '/me/profile' && request.method() === 'POST')
   await page.getByRole('button', { name: 'Create profile', exact: true }).click()
   expect((await profileRequest).postDataJSON()).toEqual({ ...profile, avatarMediaId: 'media-2' })
   await expect(page).toHaveURL('/')
@@ -594,7 +594,7 @@ for (const status of [403, 503]) {
 test('an incomplete account can sign out and cannot access onboarding after ending the session', async ({ page }) => {
   const session = await mockSession(page)
   let logoutRequests = 0
-  await page.route('**/api/auth/users/logout', (route) => {
+  await page.route('/auth/users/logout', (route) => {
     logoutRequests += 1
     session.signedIn = false
     return route.fulfill({ status: 204 })

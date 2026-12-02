@@ -6,9 +6,9 @@ Run the Make commands from the repository root with the root `.env` copied from
 `.env.example`. Docker supplies Node, pnpm, and the test browser.
 
 - `make up` starts the optimized frontend with the initialized backend. NGINX
-  serves port 8080 inside the container. `FRONTEND_PORT` selects the host port.
-  `GET /healthz` checks the HTTP server. Production HTTPS terminates at the ingress.
-- `make frontend` starts the development server on `http://localhost:5173`.
+  listens on port 8080, matching the default `FRONTEND_PORT`.
+- `make frontend` starts the development server on `http://localhost:${FRONTEND_PORT}`
+  (default `http://localhost:8080`).
   Compose Watch syncs source edits for Vite hot reload and rebuilds on manifest
   or lockfile changes. Start the backend with `make up` for live API access.
 - `docker compose build frontend` builds the production image independently.
@@ -18,17 +18,19 @@ Run the Make commands from the repository root with the root `.env` copied from
   runs the same command and uploads these files on failure.
 - `docker compose run --build --rm --no-deps frontend-dev pnpm run lint` runs ESLint.
 
-The browser uses `/api` and `/ws` on the frontend origin. Both servers remove
-the `/api` prefix and forward requests to the Go service. Set `API_UPSTREAM` in
-the root `.env` to a reachable `host:port` to use another backend. The default
-in Compose is `api:${API_HTTP_PORT}`. Recreate the service to apply the change
-to an existing image. A Vite server running directly on the host uses
-`127.0.0.1:8090` by default.
+The browser calls the Go API directly at `http://${VITE_API_HOST}:${VITE_API_PORT}`.
+For example, the default Compose configuration sends profile requests to
+`http://localhost:8090/me/profile`. Set `API_HOST` and `API_HTTP_PORT` in the
+root `.env` to the hostname and port reachable from the browser. Compose passes
+these values into the frontend build. Rebuild the image after changing them.
 
-For a separate public API origin, set `VITE_API_URL` and `VITE_WS_URL` in the
-root `.env` for Compose or in `frontend/.env` for host development. Vite embeds
-these public values in production assets, so changing them requires rebuilding
-the production image.
+When running Vite directly, set these values in `frontend/.env.local` and restart
+the dev server. [Vite environment variables](https://vite.dev/guide/env-and-mode.html)
+
+```dotenv
+VITE_API_HOST=localhost
+VITE_API_PORT=8090
+```
 
 ## Browser tests
 
@@ -39,12 +41,12 @@ pnpm install --frozen-lockfile
 pnpm exec playwright install chromium
 ```
 
-Run the browser tests with `pnpm test`. Two browser workers keep resource use
-bounded; override with `pnpm test --workers=4` when appropriate.
-The tests start their own Vite server at
-`http://127.0.0.1:4173`, so that port must be free. They mock the authentication,
-profile, and media HTTP endpoints; no running backend or real credentials are needed.
-The test server overrides `VITE_API_URL` to use the same origin's `/api` prefix.
+Run the browser tests with `pnpm test`. The suite uses two workers by default.
+Use `pnpm test --workers=4` to run four. Playwright starts a private Vite server
+at `http://127.0.0.1:4173`, so port 4173 must be free. It sets
+`VITE_API_HOST=127.0.0.1` and `VITE_API_PORT=4173` for that server. The tests
+mock API paths such as `/auth/me`, `/me/profile`, and `/search` on that origin
+and run without a backend or credentials.
 
 Failure screenshots and traces are saved in `messenger-playwright-results` inside the
 system temporary directory (normally `/tmp`), outside the repository. Use

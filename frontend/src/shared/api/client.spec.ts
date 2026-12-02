@@ -39,8 +39,8 @@ test('multipart requests preserve fields and file bytes with a browser-generated
     { name: 'access_token', value: 'access-token', url: baseURL!, sameSite: 'Lax' },
     { name: 'refresh_token', value: 'refresh-token', url: baseURL!, httpOnly: true, sameSite: 'Lax' },
   ])
-  await page.route('**/api/transport/upload', (route) => route.fulfill({ status: 201, json: { created: true } }))
-  const requestPromise = page.waitForRequest('**/api/transport/upload')
+  await page.route('/transport/upload', (route) => route.fulfill({ status: 201, json: { created: true } }))
+  const requestPromise = page.waitForRequest('/transport/upload')
 
   const result = await page.evaluate(async ({ moduleUrl, bytes }) => {
     const { apiRequest } = await import(moduleUrl)
@@ -70,9 +70,9 @@ test('multipart requests preserve fields and file bytes with a browser-generated
 })
 
 test('JSON defaults and explicit Headers overrides preserve the requested payload and headers', async ({ page }) => {
-  await page.route('**/api/transport/**', (route) => route.fulfill({ status: 204 }))
-  const defaultRequestPromise = page.waitForRequest('**/api/transport/json')
-  const customRequestPromise = page.waitForRequest('**/api/transport/text')
+  await page.route('/transport/**', (route) => route.fulfill({ status: 204 }))
+  const defaultRequestPromise = page.waitForRequest('/transport/json')
+  const customRequestPromise = page.waitForRequest('/transport/text')
 
   await page.evaluate(async (moduleUrl) => {
     const { apiRequest } = await import(moduleUrl)
@@ -105,13 +105,13 @@ test('an unauthorized multipart request refreshes the token and resends the same
   ])
   const uploads: Request[] = []
   let refreshRequests = 0
-  await page.route('**/api/transport/upload', (route) => {
+  await page.route('/transport/upload', (route) => {
     uploads.push(route.request())
     return uploads.length === 1
       ? route.fulfill({ status: 401, contentType: 'application/problem+json', json: { title: 'Token expired' } })
       : route.fulfill({ status: 201, json: { created: true } })
   })
-  await page.route('**/api/auth/users/refresh-tokens', (route) => {
+  await page.route('/auth/users/refresh-tokens', (route) => {
     refreshRequests += 1
     return route.fulfill({
       status: 204,

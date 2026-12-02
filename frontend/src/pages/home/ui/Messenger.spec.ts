@@ -11,13 +11,13 @@ function problem(route: Route, status: number) {
 }
 
 async function mockHome(page: Page) {
-  await page.route('**/api/auth/me', (route) => route.fulfill({
+  await page.route('/auth/me', (route) => route.fulfill({
     json: { id: accountId, type: 'user' },
   }))
-  await page.route('**/api/me/profile', (route) => route.fulfill({
+  await page.route('/me/profile', (route) => route.fulfill({
     json: { displayName: 'Аня Соколова', handle: 'anya' },
   }))
-  await page.route('**/api/auth/users/refresh-tokens', (route) => problem(route, 401))
+  await page.route('/auth/users/refresh-tokens', (route) => problem(route, 401))
 }
 
 test('keeps drafts per conversation, restores them after reload and labels local sends', async ({ page }) => {

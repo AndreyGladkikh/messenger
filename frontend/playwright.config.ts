@@ -2,6 +2,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { defineConfig, devices } from '@playwright/test'
 
+const testServer = new URL('http://127.0.0.1:4173')
+
 export default defineConfig({
   testDir: './src',
   testMatch: '**/*.spec.ts',
@@ -13,7 +15,7 @@ export default defineConfig({
   reporter: 'list',
   outputDir: join(tmpdir(), 'messenger-playwright-results'),
   use: {
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL: testServer.origin,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
@@ -24,12 +26,12 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'pnpm run dev --host 127.0.0.1 --port 4173 --strictPort',
-    url: 'http://127.0.0.1:4173',
+    command: `pnpm run dev --host ${testServer.hostname} --port ${testServer.port} --strictPort`,
+    url: testServer.origin,
     reuseExistingServer: false,
     env: {
-      VITE_API_HOST: '127.0.0.1',
-      VITE_API_PORT: '4173',
+      VITE_API_HOST: testServer.hostname,
+      VITE_API_PORT: testServer.port,
     },
   },
 })

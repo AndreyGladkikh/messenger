@@ -16,13 +16,13 @@ function problem(route: Route, status: number) {
 async function mockSession(page: Page, profile: Profile = { displayName: 'Аня Соколова', handle: 'anya' }) {
   const session = { signedIn: true, refreshRequests: 0 }
 
-  await page.route('**/api/auth/me', (route) => session.signedIn
+  await page.route('/auth/me', (route) => session.signedIn
     ? route.fulfill({ json: { id: accountId, type: 'user' } })
     : problem(route, 401))
-  await page.route('**/api/me/profile', (route) => route.fulfill({
+  await page.route('/me/profile', (route) => route.fulfill({
     json: profile,
   }))
-  await page.route('**/api/auth/users/refresh-tokens', (route) => {
+  await page.route('/auth/users/refresh-tokens', (route) => {
     session.refreshRequests += 1
     return problem(route, 401)
   })
@@ -66,8 +66,8 @@ test('avatar menu shows the account and an icon, supports keyboard use and dismi
 test('the account menu renders the profile avatar URL directly and refreshes it after reload', async ({ page, baseURL }) => {
   let profileReads = 0
   let mediaUrlReads = 0
-  await page.route('**/api/auth/me', (route) => route.fulfill({ json: { id: accountId, type: 'user' } }))
-  await page.route('**/api/me/profile', (route) => {
+  await page.route('/auth/me', (route) => route.fulfill({ json: { id: accountId, type: 'user' } }))
+  await page.route('/me/profile', (route) => {
     profileReads += 1
     return route.fulfill({ json: {
       displayName: 'Mira Chen',
@@ -75,7 +75,7 @@ test('the account menu renders the profile avatar URL directly and refreshes it 
       avatarUrl: `${baseURL}/saved-avatar.png?version=${profileReads}`,
     } })
   })
-  await page.route('**/api/media/*/url', (route) => {
+  await page.route('/media/*/url', (route) => {
     mediaUrlReads += 1
     return route.fulfill({ status: 500 })
   })
@@ -142,7 +142,7 @@ test('sign out sends the session cookie once, waits, clears private cache and re
   let logoutRequests = 0
   let completeLogout!: () => void
   const pendingLogout = new Promise<void>((resolve) => { completeLogout = resolve })
-  await page.route('**/api/auth/users/logout', async (route) => {
+  await page.route('/auth/users/logout', async (route) => {
     logoutRequests += 1
     await pendingLogout
     session.signedIn = false
@@ -162,7 +162,7 @@ test('sign out sends the session cookie once, waits, clears private cache and re
   }, { moduleUrl: queryClientModule, queryKey: privateQueryKey })
 
   await page.getByRole('button', { name: 'Account menu' }).click()
-  const logoutRequestPromise = page.waitForRequest('**/api/auth/users/logout')
+  const logoutRequestPromise = page.waitForRequest('/auth/users/logout')
   await page.getByRole('menuitem', { name: 'Sign out', exact: true }).click()
   const logoutRequest = await logoutRequestPromise
 
@@ -199,7 +199,7 @@ test('sign out sends the session cookie once, waits, clears private cache and re
 test('a failed sign out keeps the session and allows a successful retry', async ({ page }) => {
   const session = await mockSession(page)
   let logoutRequests = 0
-  await page.route('**/api/auth/users/logout', (route) => {
+  await page.route('/auth/users/logout', (route) => {
     logoutRequests += 1
     if (logoutRequests === 1) return problem(route, 503)
     session.signedIn = false
@@ -229,7 +229,7 @@ test('a failed sign out keeps the session and allows a successful retry', async 
 test('an unauthorized sign out reports failure without refreshing or retrying the request', async ({ page }) => {
   const session = await mockSession(page)
   let logoutRequests = 0
-  await page.route('**/api/auth/users/logout', (route) => {
+  await page.route('/auth/users/logout', (route) => {
     logoutRequests += 1
     return problem(route, 401)
   })

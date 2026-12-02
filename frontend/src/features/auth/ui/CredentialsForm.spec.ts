@@ -53,13 +53,13 @@ function problem(route: Route, status: number) {
 async function mockSession(page: Page, hasProfile: boolean, signedIn = false) {
   const session = { signedIn, refreshRequests: 0 }
 
-  await page.route('**/api/auth/me', (route) => session.signedIn
+  await page.route('/auth/me', (route) => session.signedIn
     ? route.fulfill({ json: { id: accountId, type: 'user' } })
     : problem(route, 401))
-  await page.route('**/api/me/profile', (route) => hasProfile
+  await page.route('/me/profile', (route) => hasProfile
     ? route.fulfill({ json: { displayName: 'Anya', handle: 'anya' } })
     : problem(route, 404))
-  await page.route('**/api/auth/users/refresh-tokens', (route) => {
+  await page.route('/auth/users/refresh-tokens', (route) => {
     session.refreshRequests += 1
     return problem(route, 401)
   })
@@ -76,7 +76,7 @@ for (const form of forms) {
   test(`${form.name} has required accessible credentials, password visibility and the alternate route`, async ({ page }) => {
     await mockSession(page, form.hasProfile)
     let submissions = 0
-    await page.route(`**/api${form.endpoint}`, (route) => {
+    await page.route(form.endpoint, (route) => {
       submissions += 1
       return problem(route, 503)
     })
@@ -128,7 +128,7 @@ for (const form of forms) {
     let submissions = 0
     let completeSubmission!: () => void
     const pendingSubmission = new Promise<void>((resolve) => { completeSubmission = resolve })
-    await page.route(`**/api${form.endpoint}`, async (route) => {
+    await page.route(form.endpoint, async (route) => {
       submissions += 1
       await pendingSubmission
       session.signedIn = true
@@ -147,7 +147,7 @@ for (const form of forms) {
       queryClient.setQueryData(['profile', 'previous-account'], { displayName: 'Previous account' })
     }, { moduleUrl: queryClientModule, queryKey: privateQueryKey })
 
-    const requestPromise = page.waitForRequest(`**/api${form.endpoint}`)
+    const requestPromise = page.waitForRequest(form.endpoint)
     await page.getByRole('button', { name: form.submit, exact: true }).click()
     const request = await requestPromise
     expect(request.method()).toBe('POST')
@@ -190,7 +190,7 @@ for (const form of forms) {
   test(`${form.name} explains credential failures without refresh or retry and accepts a corrected submission`, async ({ page }) => {
     const session = await mockSession(page, form.hasProfile)
     let submissions = 0
-    await page.route(`**/api${form.endpoint}`, (route) => {
+    await page.route(form.endpoint, (route) => {
       submissions += 1
       if (submissions === 1) return problem(route, form.failureStatus)
       session.signedIn = true
@@ -218,7 +218,7 @@ for (const form of forms) {
   test(`${form.name} handles other failures without leaking server details or refreshing credentials`, async ({ page }) => {
     const session = await mockSession(page, form.hasProfile)
     let submissions = 0
-    await page.route(`**/api${form.endpoint}`, (route) => {
+    await page.route(form.endpoint, (route) => {
       submissions += 1
       return problem(route, form.genericStatus)
     })

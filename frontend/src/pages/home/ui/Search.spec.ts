@@ -11,13 +11,13 @@ function problem(route: Route, status: number) {
 }
 
 async function mockHome(page: Page) {
-  await page.route('**/api/auth/me', (route) => route.fulfill({
+  await page.route('/auth/me', (route) => route.fulfill({
     json: { id: accountId, type: 'user' },
   }))
-  await page.route('**/api/me/profile', (route) => route.fulfill({
+  await page.route('/me/profile', (route) => route.fulfill({
     json: { displayName: 'Аня Соколова', handle: 'anya' },
   }))
-  await page.route('**/api/auth/users/refresh-tokens', (route) => problem(route, 401))
+  await page.route('/auth/users/refresh-tokens', (route) => problem(route, 401))
 }
 
 test('searches with a trimmed encoded query, groups results and restores the chat filter', async ({ page }) => {
@@ -25,7 +25,7 @@ test('searches with a trimmed encoded query, groups results and restores the cha
   await page.route('https://cdn.example.test/missing.png', (route) => route.fulfill({ status: 404 }))
 
   const requests: { method: string, url: string }[] = []
-  await page.route('**/api/search?*', (route) => {
+  await page.route('/search?*', (route) => {
     requests.push({ method: route.request().method(), url: route.request().url() })
     return route.fulfill({
       json: {
@@ -72,7 +72,7 @@ test('searches with a trimmed encoded query, groups results and restores the cha
   expect(requests).toHaveLength(1)
   expect(requests[0].method).toBe('GET')
   const requestUrl = new URL(requests[0].url)
-  expect(requestUrl.pathname).toBe('/api/search')
+  expect(requestUrl.pathname).toBe('/search')
   expect(requestUrl.searchParams.get('string')).toBe('Юлия & Co')
   expect(await page.locator('[aria-label="Результаты поиска"] h2').allTextContents()).toEqual([
     'Контакты',
@@ -102,7 +102,7 @@ test('announces loading and an empty result without sending an empty query', asy
   const searchResponse = new Promise<void>((resolve) => { releaseSearch = resolve })
   let requestCount = 0
 
-  await page.route('**/api/search?*', async (route) => {
+  await page.route('/search?*', async (route) => {
     requestCount += 1
     await searchResponse
     await route.fulfill({ json: {} })
@@ -111,7 +111,7 @@ test('announces loading and an empty result without sending an empty query', asy
   await page.goto('/')
   const input = page.getByRole('searchbox', { name: 'Поиск' })
   await input.fill('нет результатов')
-  await page.waitForRequest('**/api/search?*')
+  await page.waitForRequest('/search?*')
   await expect(page.getByRole('status')).toHaveText('Ищем…')
 
   releaseSearch()
@@ -128,7 +128,7 @@ test('reports an error and retries only after keyboard activation', async ({ pag
   await mockHome(page)
   let requestCount = 0
 
-  await page.route('**/api/search?*', (route) => {
+  await page.route('/search?*', (route) => {
     requestCount += 1
     if (requestCount === 1) return problem(route, 503)
     return route.fulfill({
@@ -155,7 +155,7 @@ test('cancels an obsolete request and never renders its late response', async ({
   let releaseFirst!: () => void
   const firstResponse = new Promise<void>((resolve) => { releaseFirst = resolve })
 
-  await page.route('**/api/search?*', async (route) => {
+  await page.route('/search?*', async (route) => {
     const term = new URL(route.request().url()).searchParams.get('string')
     if (term === 'первый') {
       await firstResponse
@@ -194,7 +194,7 @@ test('cancels an obsolete request and never renders its late response', async ({
 test('keeps search usable in the mobile sidebar', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await mockHome(page)
-  await page.route('**/api/search?*', (route) => route.fulfill({
+  await page.route('/search?*', (route) => route.fulfill({
     json: { global: [{ id: 'mobile', type: 'user', title: 'Мобильный результат' }] },
   }))
 
