@@ -61,6 +61,9 @@ USER root
 RUN pnpm exec playwright install --with-deps --only-shell chromium \
     && rm -rf /var/lib/apt/lists/*
 
+RUN useradd --create-home --user-group node \
+    && chown node:node /app/node_modules
+
 USER node
 COPY --chown=node:node . .
 CMD ["pnpm", "test"]

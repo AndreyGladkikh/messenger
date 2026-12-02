@@ -135,11 +135,15 @@ func initApi(t *testing.T) (*httptest.Server, *apiHTTPClient) {
 				PublicKeyPath:  "../../keys/jwt/public.pem",
 			},
 		},
-		Database:      config.Database{DSN: pgConnString},
-		Redis:         config.Redis{DSN: redisContainer.ConnectionString},
-		MQ:            config.MQ{DSN: rmqContainer.ConnectionString},
-		ObjectStorage: config.ObjectStorage{DSN: seaweedFSContainer.ConnectionString},
-		CDNHost:       testCDNHost,
+		Database: config.Database{DSN: pgConnString},
+		Redis:    config.Redis{DSN: redisContainer.ConnectionString},
+		MQ:       config.MQ{DSN: rmqContainer.ConnectionString},
+		ObjectStorage: config.ObjectStorage{
+			DSN:       seaweedFSContainer.ConnectionString,
+			PublicURL: seaweedFSContainer.ConnectionString,
+		},
+		CDNHost:          testCDNHost,
+		OutboxMaxRetries: 5,
 	}
 	t.Setenv("AWS_REGION", "us-east-1")
 	t.Setenv("AWS_ACCESS_KEY_ID", "media-test")
