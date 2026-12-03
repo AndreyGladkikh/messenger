@@ -7,7 +7,7 @@ DEBUG = $(COMPOSE) -f compose.debug.yaml
 init:
 	if [ ! -f .env ]; then cp .env.example .env; fi
 	$(COMPOSE) run --build --rm generate-keys
-	$(COMPOSE) run --build --rm init-object-storage
+	$(COMPOSE) run --rm init-object-storage
 	$(MAKE) migrate
 	$(MAKE) codegen
 	$(MAKE) up

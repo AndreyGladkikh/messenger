@@ -39,6 +39,9 @@ Run the test suite:
 make test
 ```
 
+## AI-assisted development
+
+The frontend was primarily implemented using AI coding agent. My main focus was on backend, domain modeling, and infrastructure.
 
 ## Tech Stack
 

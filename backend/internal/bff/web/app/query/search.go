@@ -50,32 +50,34 @@ func NewSearchHandler(
 }
 
 func (h *SearchHandler) Handle(ctx context.Context, qry Search) (SearchResponse, error) {
-	results, err := h.directoryReader.Search(ctx, qry.Str)
+	directoryEntries, err := h.directoryReader.Search(ctx, qry.Str)
 	if err != nil {
 		return SearchResponse{}, err
 	}
 
 	var avatarIDs []uuid.UUID
-	for _, r := range results {
-		if r.AvatarID != nil {
-			avatarIDs = append(avatarIDs, *r.AvatarID)
+	for _, d := range directoryEntries {
+		if d.AvatarID != nil {
+			avatarIDs = append(avatarIDs, *d.AvatarID)
 		}
 	}
 
 	avatarURLsByID, err := h.mediaReader.GetAvatarURLs(ctx, avatarIDs)
 
-	peerItems := make([]view.PeerItem, 0, len(results))
-	for _, r := range results {
+	peerItems := make([]view.PeerItem, 0, len(directoryEntries))
+	for _, d := range directoryEntries {
 		var avatarURL *string
-		if url, ok := avatarURLsByID[*r.AvatarID]; ok {
-			avatarURL = &url
+		if d.AvatarID != nil {
+			if url, ok := avatarURLsByID[*d.AvatarID]; ok {
+				avatarURL = &url
+			}
 		}
 
 		peerItems = append(peerItems, view.PeerItem{
-			ID:        r.ID,
-			Type:      r.Type,
-			Title:     r.DisplayName,
-			Handle:    r.Handle,
+			ID:        d.ID,
+			Type:      d.Type,
+			Title:     d.DisplayName,
+			Handle:    d.Handle,
 			AvatarURL: avatarURL,
 		})
 	}
