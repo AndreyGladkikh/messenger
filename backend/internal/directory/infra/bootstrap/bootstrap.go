@@ -9,6 +9,7 @@ import (
 	"messenger/messenger/internal/directory/domain/model/user_profile"
 	"messenger/messenger/internal/directory/infra/integration/identity"
 	"messenger/messenger/internal/directory/infra/integration/media"
+	"messenger/messenger/internal/directory/infra/messaging"
 	"messenger/messenger/internal/directory/infra/persistence"
 	"messenger/messenger/internal/directory/infra/persistence/repository"
 	"messenger/messenger/internal/platform/command_middleware"
@@ -26,6 +27,7 @@ var Set = wire.NewSet(
 
 	identity.NewService,
 	media.NewService,
+	messaging.NewUserProfileSettedHandler,
 
 	wire.Bind(new(port.IdentityReader), new(*identity.Service)),
 	wire.Bind(new(port.MediaReader), new(*media.Service)),
@@ -47,6 +49,15 @@ var CommandHandlersSet = wire.NewSet(
 	ProvideSetUserProfileHandler,
 )
 
+var QueryHandlersSet = wire.NewSet(
+	query.NewSearchHandler,
+	ProvideSearchHandler,
+	query.NewGetUserProfilesHandler,
+	ProvideGetUserProfilesHandler,
+	query.NewGetHandleHandler,
+	ProvideGetHandleHandler,
+)
+
 func ProvideSetUserProfileHandler(
 	h *command.SetUserProfileHandler,
 	m *command_middleware.Registry,
@@ -54,17 +65,17 @@ func ProvideSetUserProfileHandler(
 	return command_middleware.Wrap(h, m)
 }
 
-var QueryHandlersSet = wire.NewSet(
-	query.NewSearchHandler,
-	ProvideSearchHandler,
-	query.NewGetUserProfilesHandler,
-	ProvideGetUserProfilesHandler,
-)
-
 func ProvideSearchHandler(
 	h *query.SearchHandler,
 	m *query_middleware.Registry,
 ) appQuery.Handler[query.Search, []query.SearchResultItem] {
+	return query_middleware.Wrap(h, m)
+}
+
+func ProvideGetHandleHandler(
+	h *query.GetHandleHandler,
+	m *query_middleware.Registry,
+) appQuery.Handler[query.GetHandle, *string] {
 	return query_middleware.Wrap(h, m)
 }
 

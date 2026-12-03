@@ -42,3 +42,13 @@ FROM
 WHERE
     user_id = ANY ($1::UUID[])
 ;
+
+-- name: GetHandle :one
+SELECT
+    handle
+FROM
+    directory.handles
+WHERE
+    target_id = $1
+    AND target_type = $2
+;

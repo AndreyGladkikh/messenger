@@ -8,6 +8,7 @@ import (
 	"messenger/messenger/internal/directory/app/port"
 	"messenger/messenger/internal/directory/app/query"
 	"messenger/messenger/internal/directory/app/view"
+	"messenger/messenger/internal/platform/sqlc"
 	"messenger/messenger/internal/platform/store"
 	"strings"
 	"uuid"
@@ -89,4 +90,41 @@ func (q *QueryService) GetUserProfilesByIDs(ctx context.Context, ids []uuid.UUID
 	}
 
 	return entries, nil
+}
+
+func (q *QueryService) GetHandle(ctx context.Context, targetID uuid.UUID, targetType string) (*string, error) {
+	handle, err := q.Queries(ctx).GetHandle(ctx, sqlc.GetHandleParams{
+		TargetID:   targetID,
+		TargetType: targetType,
+	})
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return nil, fmt.Errorf("get handle: %w", err)
+	}
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+
+	return &handle, nil
+}
+
+func (q *QueryService) UpsertSearchIndex(
+	ctx context.Context,
+	targetID uuid.UUID,
+	targetType string,
+	handle *string,
+	displayName string,
+	avatarID *uuid.UUID,
+) (error) {
+	err := q.Queries(ctx).UpsertDirectorySearchIndex(ctx, sqlc.UpsertDirectorySearchIndexParams{
+		TargetID:   targetID,
+		TargetType: targetType,
+		Handle: handle,
+		DisplayName: displayName,
+		AvatarID: avatarID,
+	})
+	if err != nil {
+		return fmt.Errorf("update directory search index: %w", err)
+	}
+
+	return nil
 }

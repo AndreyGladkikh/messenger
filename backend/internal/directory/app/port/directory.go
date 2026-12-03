@@ -8,4 +8,5 @@ import (
 
 type DirectoryReader interface {
 	GetUserProfilesByIDs(ctx context.Context, ids []uuid.UUID) ([]view.UserProfile, error)
+	GetHandle(ctx context.Context, targetID uuid.UUID, targetType string) (*string, error)
 }

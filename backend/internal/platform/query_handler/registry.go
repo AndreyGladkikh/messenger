@@ -21,6 +21,7 @@ type Registry struct {
 
 	GetUserProfiles      appQry.Handler[directoryQry.GetUserProfiles, []directoryView.UserProfile]
 	SearchDirectoryEntry appQry.Handler[directoryQry.Search, []directoryQry.SearchResultItem]
+	GetHandle            appQry.Handler[directoryQry.GetHandle, *string]
 
 	GetAccount appQry.Handler[identityQry.GetAccount, identityQry.AccountView]
 

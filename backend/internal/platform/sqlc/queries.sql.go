@@ -160,6 +160,28 @@ func (q *Queries) GetGroupConversation(ctx context.Context, conversationID uuid.
 	return i, err
 }
 
+const getHandle = `-- name: GetHandle :one
+SELECT
+    handle
+FROM
+    directory.handles
+WHERE
+    target_id = $1
+    AND target_type = $2
+`
+
+type GetHandleParams struct {
+	TargetID   uuid.UUID
+	TargetType string
+}
+
+func (q *Queries) GetHandle(ctx context.Context, arg GetHandleParams) (string, error) {
+	row := q.db.QueryRow(ctx, getHandle, arg.TargetID, arg.TargetType)
+	var handle string
+	err := row.Scan(&handle)
+	return handle, err
+}
+
 const getMediaAsset = `-- name: GetMediaAsset :one
 SELECT
     id, status, name, bucket, key

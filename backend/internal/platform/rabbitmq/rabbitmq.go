@@ -12,6 +12,7 @@ import (
 const (
 	QNameRealtimePersonalDelivery  = "realtime.personal-delivery"
 	QNameRealtimeBroadcastDelivery = "realtime.broadcast-delivery"
+	QNameDirectoryUpdateSearchIndex = "directory.update-search-index"
 )
 
 func NewConnection(cfg config.Config) (*amqp.Connection, func(), error) {

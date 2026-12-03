@@ -27,3 +27,21 @@ SET
   bio = excluded.bio,
   birthday = excluded.birthday
 ;
+
+-- name: UpsertDirectorySearchIndex :exec
+INSERT INTO
+  directory.search_index (
+    target_id,
+    target_type,
+    handle,
+    display_name,
+    avatar_id
+  )
+VALUES
+  ($1, $2, $3, $4, $5)
+ON CONFLICT (target_id, target_type) DO UPDATE
+SET
+  handle = excluded.handle,
+  display_name = excluded.display_name,
+  avatar_id = excluded.avatar_id
+;

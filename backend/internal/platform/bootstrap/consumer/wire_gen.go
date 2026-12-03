@@ -9,6 +9,7 @@ package consumer
 import (
 	"messenger/messenger/internal/directory/app/query"
 	"messenger/messenger/internal/directory/infra/bootstrap"
+	"messenger/messenger/internal/directory/infra/messaging"
 	"messenger/messenger/internal/directory/infra/persistence"
 	query2 "messenger/messenger/internal/media/app/query"
 	bootstrap2 "messenger/messenger/internal/media/infra/bootstrap"
@@ -71,14 +72,28 @@ func Initialize(cfg config.Config) (*Consumer, func(), error) {
 		cleanup()
 		return nil, nil, err
 	}
+	getHandleHandler := query.NewGetHandleHandler(queryService)
+	handler2 := bootstrap.ProvideGetHandleHandler(getHandleHandler, registry)
+	userProfileSettedHandler := messaging.NewUserProfileSettedHandler(handler2, queryService)
+	directoryUpdateSearchIndexConsumer, cleanup6, err := consumers.NewDirectoryUpdateSearchIndexConsumer(loggerLogger, connection, userProfileSettedHandler)
+	if err != nil {
+		cleanup5()
+		cleanup4()
+		cleanup3()
+		cleanup2()
+		cleanup()
+		return nil, nil, err
+	}
 	consumersConsumers := &consumers.Consumers{
-		RealtimePersonalDeliveryConsumer: realtimePersonalDeliveryConsumer,
+		RealtimePersonalDeliveryConsumer:   realtimePersonalDeliveryConsumer,
+		DirectoryUpdateSearchIndexConsumer: directoryUpdateSearchIndexConsumer,
 	}
 	v := consumers.ConsumerRunners(consumersConsumers)
 	consumer := &Consumer{
 		Consumers: v,
 	}
 	return consumer, func() {
+		cleanup6()
 		cleanup5()
 		cleanup4()
 		cleanup3()

@@ -176,8 +176,10 @@ func Initialize(cfg config.Config) (*Api, func(), error) {
 	handler16 := bootstrap5.ProvideSearchHandler(querySearchHandler, query_middlewareRegistry)
 	getUserProfileHandler := query5.NewGetUserProfileHandler(directoryService, service2)
 	handler17 := bootstrap5.ProvideGetUserProfileHandler(getUserProfileHandler, query_middlewareRegistry)
+	getHandleHandler := query4.NewGetHandleHandler(queryService3)
+	handler18 := bootstrap4.ProvideGetHandleHandler(getHandleHandler, query_middlewareRegistry)
 	getDownloadURLHandler := query2.NewGetDownloadURLHandler(mediaRepository, mediaLocationStore, objectStorage)
-	handler18 := bootstrap3.ProvideGetMediaDownloadURLHandler(getDownloadURLHandler, query_middlewareRegistry)
+	handler19 := bootstrap3.ProvideGetMediaDownloadURLHandler(getDownloadURLHandler, query_middlewareRegistry)
 	query_handlerRegistry := &query_handler.Registry{
 		GetHomePage:               handler15,
 		Search:                    handler16,
@@ -185,8 +187,9 @@ func Initialize(cfg config.Config) (*Api, func(), error) {
 		ListUserConversations:     handler11,
 		GetUserProfiles:           handler12,
 		SearchDirectoryEntry:      handler13,
+		GetHandle:                 handler18,
 		GetAccount:                queryHandler,
-		GetDownloadMediaURL:       handler18,
+		GetDownloadMediaURL:       handler19,
 		GetMediaPublicURLsHandler: handler14,
 		MediaExists:               handler7,
 	}

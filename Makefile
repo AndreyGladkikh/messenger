@@ -16,12 +16,14 @@ up:
 	$(COMPOSE) up --build -d api
 	$(COMPOSE) up --build -d outbox-relay
 	CONSUMER=realtime:personal-delivery $(COMPOSE) up --build -d consumer
+	CONSUMER=directory:update-search-index $(COMPOSE) up --build -d consumer
 	$(COMPOSE) up --build -d frontend
 
 debug:
 	$(DEBUG) up --build -d api
 	$(DEBUG) up --build -d outbox-relay
 	CONSUMER=realtime:personal-delivery $(DEBUG) up --build -d consumer
+	CONSUMER=directory:update-search-index $(DEBUG) up --build -d consumer
 	$(DEBUG) up --build -d frontend
 
 down:
@@ -39,8 +41,8 @@ generate-sql:
 	$(COMPOSE) run --rm go-tools go tool sqlc generate -f ./db/sqlc.yaml
 
 wire:
-	$(COMPOSE) run --rm go-tools go tool wire ./internal/platform/bootstrap/api/ && \
-	$(COMPOSE) run --rm go-tools go tool wire ./internal/platform/bootstrap/outbox_relay/ && \
+	$(COMPOSE) run --rm go-tools go tool wire ./internal/platform/bootstrap/api/
+	$(COMPOSE) run --rm go-tools go tool wire ./internal/platform/bootstrap/outbox_relay/
 	$(COMPOSE) run --rm go-tools go tool wire ./internal/platform/bootstrap/consumer/
 
 codegen:
@@ -72,5 +74,5 @@ frontend:
 	$(COMPOSE) --profile dev watch --no-up frontend-dev
 
 lint:
-	$(COMPOSE) run --rm go-tools go vet ./... && \
+	$(COMPOSE) run --rm go-tools go vet ./...
 	$(COMPOSE) run --rm go-tools go fmt ./...

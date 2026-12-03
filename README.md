@@ -1,24 +1,83 @@
 # Messenger
 
-## Run locally
+A messaging application that enables users to exchange text messages and files, interact with bots, and browse channels.
 
-Use Docker with Compose v2.22 or later and run these commands from the repository root.
+## Getting Started
+
+### Prerequisites
+
+- Git
+- Docker
+- Make
+
+### Installation
+
+Initialize the application:
 
 ```sh
-cp .env.example .env
 make init
 ```
 
-`make init` initializes the backend and starts the stack. On subsequent launches,
-run `make up`. Open the production frontend at [localhost:8080](http://localhost:8080).
-If your existing `.env` has `NGINX_VERSION=3.22`, update it to `1.30.8`.
+Start the application:
 
-| Command | Purpose |
-| --- | --- |
-| `make frontend` | Start Vite at [localhost:5173](http://localhost:5173) and watch local edits. It can run alongside the production frontend. |
-| `make test-frontend` | Run the Chromium suite in an isolated container. Only the root `.env` setup is needed. |
-| `make test` | Run the backend suite followed by the frontend suite. |
-| `make down` | Stop the stack after exiting the watcher. |
+```sh
+make up
+```
 
-The frontend commands use the root `compose.yaml`. See the [frontend guide](frontend/README.md)
-for proxy configuration, image builds, and test artifacts.
+### Service Endpoints
+
+| Service  | URL                     |
+|----------|-------------------------|
+| Frontend | <http://localhost:8080> |
+| API      | <http://localhost:8090> |
+
+## Testing
+
+Run the test suite:
+
+```sh
+make test
+```
+
+
+## Tech Stack
+
+### Backend
+
+- Go
+- PostgreSQL
+- Redis
+- RabbitMQ
+
+### Frontend
+
+- TypeScript
+- React
+- TanStack Query
+- Zustand
+- Tailwind CSS
+- shadcn/ui
+
+## Architecture
+
+The backend is organized as a modular monolith following DDD principles.
+
+The frontend is organized following FSD principles.
+
+## Development
+
+All development tools are available through docker.
+
+| Command       | Description                      |
+|---------------|----------------------------------|
+| make init     | Initialize the environment       |
+| make up       | Start the application            |
+| make down     | Stop the application             |
+| make debug    | Start in debug mode              |
+| make codegen  | Generate source code             |
+| make migrate  | Apply database migrations        |
+| make test     | Run automated tests              |
+
+## Project Status
+
+Under active development.

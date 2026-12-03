@@ -42,14 +42,23 @@ func Initialize(cfg config.Config) (*Relay, func(), error) {
 		cleanup()
 		return nil, nil, err
 	}
+	directoryIntegrationEventsProducer, cleanup4, err := producers.NewDirectoryIntegrationEventsProducer(loggerLogger, connection)
+	if err != nil {
+		cleanup3()
+		cleanup2()
+		cleanup()
+		return nil, nil, err
+	}
 	producersProducers := &producers.Producers{
 		ConversationIntegrationEventsProducer: conversationIntegrationEventsProducer,
+		DirectoryIntegrationEventsProducer:    directoryIntegrationEventsProducer,
 	}
 	outboxRelay := outbox_relay.New(cfg, loggerLogger, eventService, manager, producersProducers)
 	relay := &Relay{
 		OutboxRelay: outboxRelay,
 	}
 	return relay, func() {
+		cleanup4()
 		cleanup3()
 		cleanup2()
 		cleanup()

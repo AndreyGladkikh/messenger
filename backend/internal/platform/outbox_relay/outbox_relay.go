@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 
+	"messenger/messenger/internal/directory/domain/model/user_profile"
 	cnvEvnt "messenger/messenger/internal/messaging/app/event"
 	"messenger/messenger/internal/platform/config"
 	"messenger/messenger/internal/platform/event"
@@ -134,6 +135,12 @@ func (o *OutboxRelay) Producer(outbox sqlc.Outbox) Producer {
 		switch outbox.Kind {
 		case sqlc.OutboxKindIntegration:
 			return o.Producers.ConversationIntegrationEventsProducer
+		}
+	case user_profile.CreatedEventName, 
+	user_profile.UpdatedEventName:
+		switch outbox.Kind {
+		case sqlc.OutboxKindIntegration:
+			return o.Producers.DirectoryIntegrationEventsProducer
 		}
 	}
 
